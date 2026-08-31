@@ -28,16 +28,7 @@ class Character():
 
     def change_animation(self, animation_name:str):
         if self.animation_name == animation_name: return
-
-        print(
-            "[ANIMATION]",
-            self.animation_name,
-            "->",
-            animation_name,
-            "action:",
-            self.is_doing_an_action
-        )
-
+        
         self.animation_name = animation_name
 
         self.bus.emit(

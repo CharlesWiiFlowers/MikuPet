@@ -82,15 +82,6 @@ class RandomActions:
              self._start_random_action(action=self.next_action)
 
     def _start_random_action(self, action: str):
-
-        print(
-        "[ACTION START]",
-        action,
-        "is_doing:",
-        self.character.is_doing_an_action
-    )
-
-        
         if self.character.is_doing_an_action: return
 
         self.character.is_doing_an_action = True
