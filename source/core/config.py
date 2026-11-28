@@ -11,6 +11,7 @@ from core.file_system import FileSystem
 from pathlib import Path
 import copy
 import json
+import os
 
 
 class Config:
@@ -101,9 +102,13 @@ class Config:
         )
 
     def save(self):
+        # Write to a temporary file first so a failed write never truncates the config.
+        tmp_file = self.config_file.with_suffix(".json.tmp")
+
         try:
-            with open(self.config_file, "w", encoding="utf-8") as f:
+            with open(tmp_file, "w", encoding="utf-8") as f:
                 json.dump(self.data, f, indent=4)
+            os.replace(tmp_file, self.config_file)
         except OSError as e:
             self.bus.emit(
                 event_name=EVENT_ERROR,
