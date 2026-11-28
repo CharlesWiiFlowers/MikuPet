@@ -2,6 +2,7 @@
 MikuPet context menu.
 """
 
+import ctypes
 import tkinter as tk
 
 from core.events.event_bus import EventBus
@@ -317,15 +318,29 @@ class ContextMenu:
 
         x, y = self.position
 
-        # Keep the panel inside the screen.
-        x = max(0, min(x, self.window.winfo_screenwidth() - self.window.winfo_reqwidth()))
-        y = max(0, min(y, self.window.winfo_screenheight() - self.window.winfo_reqheight()))
+        # Keep the panel inside the desktop, which may span several monitors.
+        left, top, width, height = self._desktop_bounds()
+        x = max(left, min(x, left + width - self.window.winfo_reqwidth()))
+        y = max(top, min(y, top + height - self.window.winfo_reqheight()))
 
         self.window.geometry(
             f"+{x}+{y}"
         )
 
         self.window.focus_set()
+
+    def _desktop_bounds(self):
+
+        try:
+            metrics = ctypes.windll.user32.GetSystemMetrics
+            # SM_XVIRTUALSCREEN, SM_YVIRTUALSCREEN, SM_CXVIRTUALSCREEN, SM_CYVIRTUALSCREEN
+            bounds = tuple(metrics(index) for index in (76, 77, 78, 79))
+            if bounds[2] > 0 and bounds[3] > 0:
+                return bounds
+        except (AttributeError, OSError):
+            pass
+
+        return 0, 0, self.window.winfo_screenwidth(), self.window.winfo_screenheight()
 
     def _on_focus_out(self, event):
 
