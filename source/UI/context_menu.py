@@ -36,6 +36,7 @@ class ContextMenu:
         self.window = None
         self.container = None
         self.position = (0, 0)
+        self.click = (0, 0)
 
         self.setting_vars: dict[str, tk.Variable] = {}
 
@@ -63,6 +64,8 @@ class ContextMenu:
 
     def _on_context_menu_requested(self, event):
         self.character.set_focus()
+
+        self.click = (event.data["x"], event.data["y"])
 
         x = event.data["x"] + 50
         y = event.data["y"] - 100
@@ -319,7 +322,7 @@ class ContextMenu:
         x, y = self.position
 
         # Keep the panel inside the monitor that was clicked.
-        left, top, width, height = self._monitor_bounds(x, y)
+        left, top, width, height = self._monitor_bounds(*self.click)
         x = max(left, min(x, left + width - self.window.winfo_reqwidth()))
         y = max(top, min(y, top + height - self.window.winfo_reqheight()))
 
