@@ -318,8 +318,8 @@ class ContextMenu:
 
         x, y = self.position
 
-        # Keep the panel inside the desktop, which may span several monitors.
-        left, top, width, height = self._desktop_bounds()
+        # Keep the panel inside the monitor that was clicked.
+        left, top, width, height = self._monitor_bounds(x, y)
         x = max(left, min(x, left + width - self.window.winfo_reqwidth()))
         y = max(top, min(y, top + height - self.window.winfo_reqheight()))
 
@@ -329,14 +329,33 @@ class ContextMenu:
 
         self.window.focus_set()
 
-    def _desktop_bounds(self):
+    def _monitor_bounds(self, x, y):
 
         try:
-            metrics = ctypes.windll.user32.GetSystemMetrics
-            # SM_XVIRTUALSCREEN, SM_YVIRTUALSCREEN, SM_CXVIRTUALSCREEN, SM_CYVIRTUALSCREEN
-            bounds = tuple(metrics(index) for index in (76, 77, 78, 79))
-            if bounds[2] > 0 and bounds[3] > 0:
-                return bounds
+            from ctypes import wintypes
+
+            class MONITORINFO(ctypes.Structure):
+                _fields_ = [
+                    ("cbSize", wintypes.DWORD),
+                    ("rcMonitor", wintypes.RECT),
+                    ("rcWork", wintypes.RECT),
+                    ("dwFlags", wintypes.DWORD),
+                ]
+
+            user32 = ctypes.windll.user32
+            user32.MonitorFromPoint.restype = wintypes.HANDLE
+            user32.MonitorFromPoint.argtypes = [wintypes.POINT, wintypes.DWORD]
+            user32.GetMonitorInfoW.argtypes = [wintypes.HANDLE, ctypes.POINTER(MONITORINFO)]
+
+            MONITOR_DEFAULTTONEAREST = 2
+            monitor = user32.MonitorFromPoint(wintypes.POINT(x, y), MONITOR_DEFAULTTONEAREST)
+
+            info = MONITORINFO()
+            info.cbSize = ctypes.sizeof(MONITORINFO)
+
+            if monitor and user32.GetMonitorInfoW(monitor, ctypes.byref(info)):
+                rect = info.rcWork
+                return rect.left, rect.top, rect.right - rect.left, rect.bottom - rect.top
         except (AttributeError, OSError):
             pass
 
