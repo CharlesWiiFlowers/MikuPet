@@ -81,6 +81,25 @@ After launching MikuPet, she will appear on your desktop and start her little de
 
 More interaction features may be added in future versions.
 
+### ⚙️ Settings
+
+Right-click Miku and choose **Settings** to configure her. Changes apply immediately and are saved automatically.
+
+| Category  | Setting                  | Default | Range / values                     |
+|-----------|--------------------------|---------|------------------------------------|
+| General   | Character                | `miku`  | Folders in `assets/characters/`    |
+| Rendering | Frame rate (FPS)         | `60`    | 10 – 144                           |
+| Rendering | Always on top            | On      | On / Off                           |
+| Behavior  | Walk speed               | `5`     | 1 – 30 (pixels per frame)          |
+| Behavior  | Climb speed              | `5`     | 1 – 30 (pixels per frame)          |
+| Behavior  | Fall speed               | `10`    | 1 – 50 (pixels per frame)          |
+| Behavior  | Random sneezes           | On      | On / Off                           |
+| Behavior  | Sneeze min. interval (s) | `10`    | 1 – 3600                           |
+| Behavior  | Sneeze max. interval (s) | `90`    | 1 – 3600                           |
+
+Settings are stored in `data/config.json` (next to `MikuPet.exe`, or in the project root when running from source).
+Missing values are filled with defaults, out-of-range numbers are clamped, and invalid values are replaced with their defaults.
+
 ---
 
 ## 🛠️ Building from Source
@@ -100,6 +119,12 @@ Then run the build script:
 ```
 
 The script will create the executable using PyInstaller.
+
+To run the automated tests (Python 3.12+ with Tkinter):
+
+```bash
+python -m unittest discover -s tests
+```
 
 The generated executable is designed to work with external folders:
 

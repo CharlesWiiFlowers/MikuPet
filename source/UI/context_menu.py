@@ -2,17 +2,28 @@
 MikuPet context menu.
 """
 
+import ctypes
 import tkinter as tk
 
 from core.events.event_bus import EventBus
 from core.character import Character
 from core.events.event_types import (
     EVENT_CONTEXT_MENU_REQUESTED,
-    EVENT_ACTION_REQUESTED_KILL
+    EVENT_ACTION_REQUESTED_KILL,
+    EVENT_CONFIG_LOADED,
+    EVENT_CONFIG_UPDATE,
+    EVENT_CONFIG_CHANGE_REQUESTED
 )
 
 
 class ContextMenu:
+
+    # Miku colors
+    BACKGROUND = "#1B263B"
+    PANEL = "#2E3A59"
+    ACCENT = "#39C5BB"
+    ACCENT_HOVER = "#5DE2D6"
+    TEXT = "#FFFFFF"
 
     def __init__(self, bus: EventBus, character: Character):
 
@@ -20,15 +31,41 @@ class ContextMenu:
 
         self.character = character
 
+        self.config = None
+
         self.window = None
+        self.container = None
+        self.position = (0, 0)
+        self.click = (0, 0)
+
+        self.setting_vars: dict[str, tk.Variable] = {}
 
         self.bus.on(
             EVENT_CONTEXT_MENU_REQUESTED,
             self._on_context_menu_requested
         )
 
+        self.bus.on(
+            EVENT_CONFIG_LOADED,
+            self._load_config
+        )
+
+        self.bus.on(
+            EVENT_CONFIG_UPDATE,
+            self._on_config_updated
+        )
+
+    def _load_config(self, event):
+        self.config = event.source
+
+    def _on_config_updated(self, event):
+        self._load_config(event)
+        self._refresh_setting_values()
+
     def _on_context_menu_requested(self, event):
         self.character.set_focus()
+
+        self.click = (event.data["x"], event.data["y"])
 
         x = event.data["x"] + 50
         y = event.data["y"] - 100
@@ -40,78 +77,313 @@ class ContextMenu:
         if self.window is not None:
             self._close()
 
+        self.position = (x, y)
+
         self.window = tk.Toplevel()
 
         self.window.overrideredirect(True)
         self.window.attributes("-topmost", True)
 
-        # Miku colors
-        background = "#1B263B"
-        panel = "#2E3A59"
-        accent = "#39C5BB"
-        accent_hover = "#5DE2D6"
-        text = "#FFFFFF"
-
         self.window.configure(
-            bg=accent
+            bg=self.ACCENT
         )
 
-        container = tk.Frame(
+        self.container = tk.Frame(
             self.window,
-            bg=panel,
+            bg=self.PANEL,
             bd=0
         )
-        container.pack(
+        self.container.pack(
             padx=2,
             pady=2
         )
 
-        title = tk.Label(
-            container,
-            text="Do an action",
+        self._show_actions()
+
+        self.window.bind(
+            "<FocusOut>",
+            self._on_focus_out
+        )
+
+        self.window.focus_force()
+
+    def _show_actions(self):
+
+        self._clear()
+
+        self._title("Do an action")
+
+        self._button("Kill", self._kill)
+
+        if self.config is not None:
+            self._button("Settings", self._show_settings)
+
+        self._place()
+
+    def _show_settings(self):
+
+        self._clear()
+
+        self._title("Settings")
+
+        for category in self.config.CATEGORIES:
+
+            settings = [
+                setting for setting in self.config.SETTINGS
+                if setting.get("category") == category
+            ]
+
+            if not settings:
+                continue
+
+            tk.Label(
+                self.container,
+                text=category,
+                font=("Segoe UI", 9, "bold"),
+                fg=self.ACCENT_HOVER,
+                bg=self.PANEL,
+                anchor="w",
+                padx=12
+            ).pack(
+                fill="x",
+                pady=(6, 2)
+            )
+
+            for setting in settings:
+                self._setting_row(setting)
+
+        self._button("Back", self._show_actions, pady=(10, 6))
+
+        self._refresh_setting_values()
+
+        self._place()
+
+    def _setting_row(self, setting: dict):
+
+        key = setting["key"]
+
+        row = tk.Frame(
+            self.container,
+            bg=self.PANEL
+        )
+        row.pack(
+            fill="x",
+            padx=12,
+            pady=2
+        )
+
+        if setting["type"] == "bool":
+            variable = tk.BooleanVar(master=self.window)
+
+            tk.Checkbutton(
+                row,
+                text=setting["label"],
+                variable=variable,
+                font=("Segoe UI", 9),
+                fg=self.TEXT,
+                bg=self.PANEL,
+                activeforeground=self.TEXT,
+                activebackground=self.PANEL,
+                selectcolor=self.BACKGROUND,
+                highlightthickness=0,
+                bd=0,
+                anchor="w",
+                command=lambda: self._request_change(key, variable.get())
+            ).pack(
+                fill="x"
+            )
+
+            self.setting_vars[key] = variable
+            return
+
+        tk.Label(
+            row,
+            text=setting["label"],
+            font=("Segoe UI", 9),
+            fg=self.TEXT,
+            bg=self.PANEL,
+            anchor="w"
+        ).pack(
+            side="left"
+        )
+
+        variable = tk.StringVar(master=self.window)
+
+        spinbox_options = {
+            "textvariable": variable,
+            "width": 8,
+            "font": ("Segoe UI", 9),
+            "fg": self.TEXT,
+            "bg": self.BACKGROUND,
+            "buttonbackground": self.PANEL,
+            "insertbackground": self.TEXT,
+            "relief": "flat",
+            "highlightthickness": 0,
+            "command": lambda: self._request_change(key, variable.get())
+        }
+
+        if setting["type"] == "choice":
+            spinbox_options["values"] = tuple(self.config.choices(key))
+            spinbox_options["state"] = "readonly"
+            spinbox_options["readonlybackground"] = self.BACKGROUND
+        else:
+            spinbox_options["from_"] = setting["min"]
+            spinbox_options["to"] = setting["max"]
+            spinbox_options["increment"] = 1
+
+        spinbox = tk.Spinbox(row, **spinbox_options)
+        spinbox.pack(
+            side="right",
+            padx=(12, 0)
+        )
+
+        spinbox.bind("<Return>", lambda event: self._request_change(key, variable.get()))
+        spinbox.bind("<FocusOut>", lambda event: self._request_change(key, variable.get()))
+
+        self.setting_vars[key] = variable
+
+    def _request_change(self, key: str, value):
+
+        self.bus.emit(
+            EVENT_CONFIG_CHANGE_REQUESTED,
+            source=self,
+            data={
+                "key": key,
+                "value": value
+            }
+        )
+
+        # Show the stored value (clamped, or reverted when rejected).
+        self._refresh_setting_values()
+
+    def _refresh_setting_values(self):
+
+        if self.config is None:
+            return
+
+        for key, variable in self.setting_vars.items():
+            value = self.config.get_value(key)
+
+            try:
+                if isinstance(variable, tk.BooleanVar):
+                    variable.set(bool(value))
+                elif variable.get() != str(value):
+                    variable.set(str(value))
+            except tk.TclError:
+                pass
+
+    def _title(self, text: str):
+
+        tk.Label(
+            self.container,
+            text=text,
             font=("Segoe UI", 10, "bold"),
-            fg=accent,
-            bg=panel,
+            fg=self.ACCENT,
+            bg=self.PANEL,
             padx=16,
             pady=10
-        )
-        title.pack(
+        ).pack(
             fill="x"
         )
 
-        kill_button = tk.Button(
-            container,
-            text="Kill",
+    def _button(self, text: str, command, pady=(0, 6)):
+
+        tk.Button(
+            self.container,
+            text=text,
             font=("Segoe UI", 9),
-            fg=text,
-            bg=panel,
-            activeforeground=text,
-            activebackground=accent,
+            fg=self.TEXT,
+            bg=self.PANEL,
+            activeforeground=self.TEXT,
+            activebackground=self.ACCENT,
             relief="flat",
             bd=0,
             cursor="hand2",
             padx=18,
             pady=7,
-            command=self._kill
-        )
-        kill_button.pack(
+            command=command
+        ).pack(
             fill="x",
             padx=6,
-            pady=(0, 6)
+            pady=pady
         )
 
+    def _clear(self):
+
+        self.setting_vars = {}
+
+        for widget in self.container.winfo_children():
+            widget.destroy()
+
+    def _place(self):
+
         self.window.update_idletasks()
+
+        x, y = self.position
+
+        # Keep the panel inside the monitor that was clicked.
+        left, top, width, height = self._monitor_bounds(*self.click)
+        x = max(left, min(x, left + width - self.window.winfo_reqwidth()))
+        y = max(top, min(y, top + height - self.window.winfo_reqheight()))
 
         self.window.geometry(
             f"+{x}+{y}"
         )
 
-        self.window.bind(
-            "<FocusOut>",
-            lambda event: self._close()
-        )
+        self.window.focus_set()
 
-        self.window.focus_force()
+    def _monitor_bounds(self, x, y):
+
+        try:
+            from ctypes import wintypes
+
+            class MONITORINFO(ctypes.Structure):
+                _fields_ = [
+                    ("cbSize", wintypes.DWORD),
+                    ("rcMonitor", wintypes.RECT),
+                    ("rcWork", wintypes.RECT),
+                    ("dwFlags", wintypes.DWORD),
+                ]
+
+            user32 = ctypes.windll.user32
+            user32.MonitorFromPoint.restype = wintypes.HANDLE
+            user32.MonitorFromPoint.argtypes = [wintypes.POINT, wintypes.DWORD]
+            user32.GetMonitorInfoW.argtypes = [wintypes.HANDLE, ctypes.POINTER(MONITORINFO)]
+
+            MONITOR_DEFAULTTONEAREST = 2
+            monitor = user32.MonitorFromPoint(wintypes.POINT(x, y), MONITOR_DEFAULTTONEAREST)
+
+            info = MONITORINFO()
+            info.cbSize = ctypes.sizeof(MONITORINFO)
+
+            if monitor and user32.GetMonitorInfoW(monitor, ctypes.byref(info)):
+                rect = info.rcWork
+                return rect.left, rect.top, rect.right - rect.left, rect.bottom - rect.top
+        except (AttributeError, OSError):
+            pass
+
+        return 0, 0, self.window.winfo_screenwidth(), self.window.winfo_screenheight()
+
+    def _on_focus_out(self, event):
+
+        if self.window is None:
+            return
+
+        # Focus may move between widgets of the panel; only close when it leaves the panel.
+        self.window.after(100, self._close_if_unfocused)
+
+    def _close_if_unfocused(self):
+
+        if self.window is None:
+            return
+
+        try:
+            focused = self.window.focus_get()
+        except (KeyError, tk.TclError):
+            focused = None
+
+        if focused is None or focused.winfo_toplevel() is not self.window:
+            self._close()
 
     def _kill(self):
 
@@ -133,5 +405,7 @@ class ContextMenu:
             pass
 
         self.window = None
+        self.container = None
+        self.setting_vars = {}
 
         self.character.set_focus(False)

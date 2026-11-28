@@ -1,5 +1,5 @@
 from core.events.event_bus import EventBus
-from core.events.event_types import ENGINE_UPDATE, WINDOW_STATE_UPDATED,EVENT_ERROR
+from core.events.event_types import ENGINE_UPDATE, WINDOW_STATE_UPDATED,EVENT_ERROR, EVENT_CONFIG_LOADED, EVENT_CONFIG_UPDATE
 from core.character import Character
 
 class AutoWalk():
@@ -12,10 +12,15 @@ class AutoWalk():
 
         self.enableAutoWalk = True  # Flag to enable or disable auto walk
 
+        self.walk_speed = 5
+
         # Register event listeners
         self.bus.on(ENGINE_UPDATE, self.update)
 
         self.bus.on(WINDOW_STATE_UPDATED, self._update_window_state)
+
+        self.bus.on(EVENT_CONFIG_LOADED, self._load_config)
+        self.bus.on(EVENT_CONFIG_UPDATE, self._load_config)
 
     def update(self, event):
         self._verify_focus()
@@ -43,12 +48,12 @@ class AutoWalk():
         new_position_on_x:float = self.character.position["x"]
 
         if self.character.position["x"] < self.current_window["left"]:
-            new_position_on_x = self.character.position["x"] + 5  # Move right by 5 units. TODO: Make this configurable
+            new_position_on_x = self.character.position["x"] + self.walk_speed
 
             self._emit_character_walking_animation_event_bus()
 
         elif self.character.position["x"] > right_limit:
-            new_position_on_x = self.character.position["x"] - 5 #, self.current_window["right"] - self.character.width) # TODO: Make this configurable
+            new_position_on_x = self.character.position["x"] - self.walk_speed
 
             self._emit_character_walking_animation_event_bus(isToRight=False)
 
@@ -62,6 +67,9 @@ class AutoWalk():
 
     def _verify_focus(self):
         self.enableAutoWalk = not(self.character.has_focus)
+
+    def _load_config(self, event):
+        self.walk_speed = event.source.get_value("movement.walk_speed", self.walk_speed)
 
     def _update_window_state(self, event):
         self.current_window = event.data

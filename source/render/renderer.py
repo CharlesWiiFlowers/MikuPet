@@ -8,7 +8,9 @@ from core.events.event_types import (
     ENGINE_RENDER,
     EVENT_DRAG,
     EVENT_DRAG_END,
-    EVENT_CONTEXT_MENU_REQUESTED
+    EVENT_CONTEXT_MENU_REQUESTED,
+    EVENT_CONFIG_LOADED,
+    EVENT_CONFIG_UPDATE
 )
 
 class Renderer:
@@ -67,6 +69,19 @@ class Renderer:
             EVENT_ON_PADDING_CHANGE,
             self._on_padding_changed
         )
+
+        self.bus.on(
+            EVENT_CONFIG_LOADED,
+            self._load_config
+        )
+
+        self.bus.on(
+            EVENT_CONFIG_UPDATE,
+            self._load_config
+        )
+
+    def _load_config(self, event):
+        self.root.attributes("-topmost", bool(event.source.get("always_on_top", True)))
 
     def _on_right_click(self, event):
         self.bus.emit(
