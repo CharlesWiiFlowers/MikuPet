@@ -100,6 +100,34 @@ class CrashReportTest(TempRootTestCase):
         self.assertTrue(show_error.call_args.args[0].startswith(crash_report.UNEXPECTED_ERROR))
         self.assertIn("ValueError: boom", (self.tmp / "data/crash.log").read_text(encoding="utf-8"))
 
+    def test_tk_callback_errors_are_reported_once(self):
+        crash_report._reported_callback_errors.clear()
+
+        def fail():
+            raise ValueError("bad sprite")
+
+        with mock.patch.object(crash_report, "show_error") as show_error:
+            for _ in range(3):
+                try:
+                    fail()
+                except ValueError as e:
+                    crash_report.report_callback_error(type(e), e, e.__traceback__)
+
+        show_error.assert_called_once()
+        self.assertEqual((self.tmp / "data/crash.log").read_text(encoding="utf-8").count("ValueError: bad sprite"), 1)
+
+    def test_tk_handler_is_installed(self):
+        import tkinter
+
+        original = tkinter.Tk.report_callback_exception
+        self.addCleanup(setattr, tkinter.Tk, "report_callback_exception", original)
+
+        crash_report.install_tk_handler()
+
+        with mock.patch.object(crash_report, "report_callback_error") as handler:
+            tkinter.Tk.report_callback_exception(None, ValueError, ValueError("x"), None)
+        handler.assert_called_once()
+
     def test_keyboard_interrupt_is_not_reported(self):
         with mock.patch.object(crash_report, "show_error") as show_error:
             with self.assertRaises(KeyboardInterrupt):

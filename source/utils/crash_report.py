@@ -81,6 +81,26 @@ def report(exc: BaseException):
     show_error(message)
 
 
+_reported_callback_errors = set()
+
+
+def report_callback_error(exc_type, exc, tb):
+    """Tk swallows errors raised in widget callbacks; report each distinct one once."""
+    text = "".join(traceback.format_exception(exc_type, exc, tb))
+
+    if text in _reported_callback_errors:
+        return
+
+    _reported_callback_errors.add(text)
+    report(exc)
+
+
+def install_tk_handler():
+    import tkinter
+
+    tkinter.Tk.report_callback_exception = lambda root, exc_type, exc, tb: report_callback_error(exc_type, exc, tb)
+
+
 @contextmanager
 def guard():
     """Report any error raised inside the block and exit cleanly."""

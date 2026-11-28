@@ -19,6 +19,8 @@ with crash_report.guard():
     from UI.context_menu import ContextMenu
     from objects.loaders.leek_loader import LeekLoader
 
+    crash_report.install_tk_handler()
+
 import os
 
 class Main():
