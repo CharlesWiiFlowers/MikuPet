@@ -141,5 +141,16 @@ class SettingsConsumersTest(TempRootTestCase):
         renderer.root.attributes.assert_called_with("-topmost", False)
 
 
+    def test_animation_frame_resets_when_assets_reload(self):
+        animation = Animation(bus=self.bus, sprite=mock.Mock(), character=self.character)
+        self.character.animation_name = "idle"
+        animation.current_animation_frame = 7
+
+        animation._load_assets(SimpleNamespace(data={"idle": SimpleNamespace(frames=["a", "b"])}))
+
+        self.assertEqual(animation.current_animation_frame, 0)
+        self.assertEqual(animation.current_animation_vector, ["a", "b"])
+
+
 if __name__ == "__main__":
     unittest.main()

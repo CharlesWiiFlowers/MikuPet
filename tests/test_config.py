@@ -1,6 +1,7 @@
 import copy
 import json
 import unittest
+from unittest import mock
 
 from helpers import TempRootTestCase
 
@@ -211,6 +212,21 @@ class ConfigSetValueTest(TempRootTestCase):
         config = Config(bus=self.bus)
 
         self.assertIn("miku", config.choices("selected_character"))
+
+
+    def test_failed_save_keeps_previous_file(self):
+        config = Config(bus=self.bus)
+        config.set_value("fps", 30)
+        before = self.config_file.read_text(encoding="utf-8")
+
+        errors = []
+        self.bus.on(EVENT_ERROR, errors.append)
+
+        with mock.patch("core.config.json.dump", side_effect=OSError("disk full")):
+            config.set_value("fps", 45)
+
+        self.assertEqual(self.config_file.read_text(encoding="utf-8"), before)
+        self.assertTrue(errors)
 
 
 if __name__ == "__main__":
