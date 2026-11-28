@@ -106,6 +106,9 @@ class Animation:
     def _load_assets(self, event):
         self.animations: dict[str, SpriteSheet] = event.data
 
+        # A new character may have fewer frames than the current index.
+        self.current_animation_frame = 0
+
         self._load_vector_frame()
 
     def _verify_padding(self):
