@@ -43,6 +43,13 @@ class InstallCheckHookTest(unittest.TestCase):
 
         self.assertEqual(self.missing(), ["_tkinter", "_tk_data", "assets"])
 
+    def test_folder_name_with_wildcard_characters(self):
+        bracketed = self.app.parent / f"{self.app.name} [1.2.0]"
+        self.app.rename(bracketed)
+        self.app, self.bundle = bracketed, bracketed / "_internal"
+
+        self.assertEqual(self.missing(), [])
+
     def test_tcl_dirs_only_required_for_tcl8(self):
         (self.bundle / "tcl86t.dll").unlink()
         (self.bundle / "_tcl_data").rmdir()

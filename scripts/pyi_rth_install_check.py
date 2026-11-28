@@ -6,7 +6,7 @@ incompletely extracted release shows a readable message instead of a
 "Tk data directory not found" traceback.
 """
 
-import glob
+import fnmatch
 import os
 import sys
 
@@ -14,11 +14,16 @@ import sys
 def missing_files(bundle_dir: str, app_dir: str) -> list[str]:
     missing = []
 
-    if not glob.glob(os.path.join(bundle_dir, "_tkinter*")):
+    try:
+        names = os.listdir(bundle_dir)
+    except OSError:
+        names = []
+
+    if not fnmatch.filter(names, "_tkinter*"):
         missing.append("_tkinter")
 
     # Tcl/Tk 8.x keeps its script libraries outside the DLLs.
-    if glob.glob(os.path.join(bundle_dir, "tcl8*.dll")):
+    if fnmatch.filter(names, "tcl8*.dll"):
         for name in ("_tcl_data", "_tk_data"):
             if not os.path.isdir(os.path.join(bundle_dir, name)):
                 missing.append(name)
