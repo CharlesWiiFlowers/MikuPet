@@ -10,6 +10,17 @@ All notable changes to this project will be documented in this file.
 - Random actions launcher
 - Context Menu whenever the users right-click
 - Kill Miku action
+- Settings panel in the context menu (character, FPS, always on top, movement speeds, random sneezes)
+
+### Changed
+
+- Settings are validated and saved to `data/config.json`; changes apply immediately
+- Walk, climb and fall speeds are now read from the configuration instead of being hardcoded
+- The detailed event log now follows the `debug` setting
+
+### Fixed
+
+- The engine loop now honors the configured FPS
 
 ## [v1.1.0 Bloom Update] - 2026-08-07
 

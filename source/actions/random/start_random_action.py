@@ -40,13 +40,22 @@ class RandomActions:
 
         self.fps = self.config["fps"]
 
+        # Keep running countdowns when settings change, so an update doesn't trigger an action instantly.
+        previous_actions = getattr(self, "actions", {})
+        previous_objects = getattr(self, "objects", {})
+
         self.actions = {
-            "sneeze": [self.config["random_actions"]["sneeze"], 0] # [{min time, max time}, seconds to next action]
+            "sneeze": self._timer(self.config["random_actions"]["sneeze"], previous_actions.get("sneeze")) # [{min time, max time}, seconds to next action]
         }
 
         self.objects = {
-            "leek": [self.config["random_objects_spawn"]["leek"], 0] # [{min time, max time}, seconds to next spawn]
+            "leek": self._timer(self.config["random_objects_spawn"]["leek"], previous_objects.get("leek")) # [{min time, max time}, seconds to next spawn]
         }
+
+    @staticmethod
+    def _timer(settings: dict, previous: list | None) -> list:
+        remaining = 0 if previous is None else min(previous[1], settings["max"])
+        return [settings, remaining]
 
     def _update_config(self, event):
             self._load_config(event=event)
@@ -58,6 +67,8 @@ class RandomActions:
 
         for x, _ in self.actions.items():
              action = self.actions[x]
+             if not action[0].get("enabled", True):
+                 continue
              if action[1] <= 0:
                  self.next_action = x
                  action[1] = random.randint(action[0]["min"], action[0]["max"])
@@ -73,7 +84,8 @@ class RandomActions:
         if (self.elapsed_frames % self.fps) == 0:
             for x, _ in self.actions.items():
                 action = self.actions[x]
-                action[1] -= 1
+                if action[0].get("enabled", True):
+                    action[1] -= 1
 
         if self.elapsed_frames > 100000 and (self.elapsed_frames % self.fps) == 0: self.elapsed_frames = 0 # To avoid large numbers
 

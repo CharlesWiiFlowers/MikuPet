@@ -5,6 +5,7 @@ from core.events.event_types import (
     ENGINE_RENDER,
     EVENT_SPRITE_FRAME_CHANGED,
     EVENT_CONFIG_LOADED,
+    EVENT_CONFIG_UPDATE,
     EVENT_ON_PADDING_CHANGE
 )
 from core.character import Character
@@ -42,6 +43,11 @@ class Animation:
 
         self.bus.on(
             EVENT_CONFIG_LOADED,
+            self._load_config
+        )
+
+        self.bus.on(
+            EVENT_CONFIG_UPDATE,
             self._load_config
         )
 

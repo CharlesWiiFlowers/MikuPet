@@ -28,8 +28,6 @@ class Engine:
     def start(self):
         self.running = True
 
-        self.fps = self.config["fps"]
-        
         while self.running:
             start_time = time.time()
 
@@ -50,6 +48,9 @@ class Engine:
 
     def _load_config(self, event):
         self.config = event.source
+
+        self.fps = self.config["fps"]
+        self.frame_time = 1.0 / self.fps
 
     def _update_config(self, event):
         self._load_config(event=event)
