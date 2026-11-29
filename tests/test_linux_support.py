@@ -33,6 +33,8 @@ class FakeXlib:
         return self.properties.get((window, name), [])
 
     def geometry(self, window):
+        if window == self.root:
+            return (0, 0, 1920, 1080)
         return self._geometry
 
 
@@ -57,12 +59,13 @@ class LinuxActiveWindowTest(unittest.TestCase):
         })
         self.assertEqual(rect, (110, 205, 890, 780, 42, 0))
 
-    def test_no_active_window(self):
-        self.assertEqual(self.rect({}), linux_window.NO_WINDOW)
-        self.assertEqual(self.rect({(1, "_NET_ACTIVE_WINDOW"): [0]}), linux_window.NO_WINDOW)
+    def test_no_active_window_falls_back_to_desktop(self):
+        desktop = (0, 0, 1920, 1080, 1, 0)
+        self.assertEqual(self.rect({}), desktop)
+        self.assertEqual(self.rect({(1, "_NET_ACTIVE_WINDOW"): [0]}), desktop)
 
     def test_window_closed_while_reading(self):
-        self.assertEqual(self.rect({(1, "_NET_ACTIVE_WINDOW"): [42]}, geometry=None), linux_window.NO_WINDOW)
+        self.assertEqual(self.rect({(1, "_NET_ACTIVE_WINDOW"): [42]}, geometry=None), (0, 0, 1920, 1080, 1, 0))
 
 
 class WindowSystemPlatformTest(unittest.TestCase):

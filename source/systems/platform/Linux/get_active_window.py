@@ -32,13 +32,15 @@ def get_active_window_rect(bus: EventBus) -> tuple[int, int, int, int, int, int]
         return NO_WINDOW
 
     active = xlib.cardinals(xlib.root, "_NET_ACTIVE_WINDOW")
+
+    # With no active window (e.g. the last one was closed), stand on the desktop, like Windows does.
     if not active or active[0] == 0:
-        return NO_WINDOW
+        return _desktop(xlib)
 
     window = active[0]
     geometry = xlib.geometry(window)
     if geometry is None:
-        return NO_WINDOW
+        return _desktop(xlib)
 
     x, y, width, height = geometry
     left, top, right, bottom = x, y, x + width, y + height
@@ -56,3 +58,12 @@ def get_active_window_rect(bus: EventBus) -> tuple[int, int, int, int, int, int]
     pid = (xlib.cardinals(window, "_NET_WM_PID") or [0])[0]
 
     return left, top, right, bottom, window, pid
+
+
+def _desktop(xlib: Xlib) -> tuple[int, int, int, int, int, int]:
+    geometry = xlib.geometry(xlib.root)
+    if geometry is None:
+        return NO_WINDOW
+
+    x, y, width, height = geometry
+    return x, y, x + width, y + height, xlib.root, 0
