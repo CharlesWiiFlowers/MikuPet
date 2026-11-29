@@ -63,7 +63,7 @@ class Renderer:
         self.root.bind("<ButtonRelease-1>", self._on_mouse_release)
         self.root.bind("<FocusIn>", self._handle_focus_in)
         self.root.bind("<FocusOut>", self._handle_focus_out)
-        self.root.bind("<Motion>", self._on_drag)
+        self.root.bind("<B1-Motion>", self._on_drag)
         self.root.bind("<Button-3>", self._on_right_click)
 
         self.bus.on(
