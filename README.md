@@ -41,7 +41,7 @@ MikuPet in action:
 ## 🚀 Quick Setup
 
 > [!NOTE]
-> MikuPet currently supports Windows only.
+> MikuPet supports Windows and Linux (X11, or Wayland through XWayland). The release download is for Windows; on Linux, run it from source (see [Linux](#-linux) below).
 
 The easiest way to use MikuPet is by downloading the latest release.
 
@@ -68,6 +68,21 @@ MikuPet.exe
 ```
 
 MikuPet will appear on your desktop and start following your active window.
+
+---
+
+### 🐧 Linux
+
+MikuPet needs Python 3.10+ with Tkinter and an X11 session (on Wayland, Tk runs through XWayland). For example, on Debian/Ubuntu:
+
+```bash
+sudo apt install python3-tk
+git clone https://github.com/charleswiiflowers/MikuPet.git
+cd MikuPet
+python3 source/main.py
+```
+
+On Linux, MikuPet follows the active window using the window manager's standard properties (`_NET_ACTIVE_WINDOW`). It removes the background with the X Shape extension, so it works with or without a compositor.
 
 ---
 
@@ -117,6 +132,8 @@ Then run the build script:
 ```powershell
 .\scripts\build.ps1
 ```
+
+On Linux, use `./scripts/build.sh` and copy `assets/` next to the generated executable.
 
 The script will create the executable using PyInstaller.
 
@@ -181,8 +198,6 @@ Some especially valuable contributions would be:
 * Improving cross-platform compatibility.
 * Adding new characters or animations.
 * Improving internal systems.
-
-Linux support is also planned, but will be worked on later.
 
 ---
 

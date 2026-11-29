@@ -1,6 +1,7 @@
 import tkinter as tk
 
 from core.character import Character
+from systems.platform.focus import force_focus
 from core.events.event_bus import EventBus
 from core.events.event_types import (
     EVENT_SPRITE_FRAME_CHANGED,
@@ -10,8 +11,11 @@ from core.events.event_types import (
     EVENT_DRAG_END,
     EVENT_CONTEXT_MENU_REQUESTED,
     EVENT_CONFIG_LOADED,
-    EVENT_CONFIG_UPDATE
+    EVENT_CONFIG_UPDATE,
+    EVENT_ERROR
 )
+
+TRANSPARENT_COLOR = "#96C8FA"
 
 class Renderer:
 
@@ -29,12 +33,19 @@ class Renderer:
         self.root.overrideredirect(True)
         self.root.attributes("-topmost", True)
 
-        self.root.configure(bg="#96C8FA")
-        self.root.wm_attributes("-transparentcolor", "#96C8FA")
+        self.root.configure(bg=TRANSPARENT_COLOR)
+
+        self.windowing_system = self.root.tk.call("tk", "windowingsystem")
+        self.window_shape = None
+
+        if self.windowing_system == "x11":
+            self._init_window_shape()
+        else:
+            self.root.wm_attributes("-transparentcolor", TRANSPARENT_COLOR)
 
         self.canvas = tk.Canvas(
             self.root,
-            bg="#96C8FA",
+            bg=TRANSPARENT_COLOR,
             highlightthickness=0
         )
         self.canvas.pack()
@@ -80,6 +91,13 @@ class Renderer:
             self._load_config
         )
 
+    def _init_window_shape(self):
+        try:
+            from systems.platform.Linux.window_shape import WindowShape
+            self.window_shape = WindowShape(self.root)
+        except OSError as e:
+            self.bus.emit(EVENT_ERROR, data={"error": f"Window transparency is unavailable: {e}"}, source=self)
+
     def _load_config(self, event):
         self.root.attributes("-topmost", bool(event.source.get("always_on_top", True)))
 
@@ -100,6 +118,9 @@ class Renderer:
         self.character.has_focus = False
 
     def _on_mouse_press(self, event):
+        if self.windowing_system == "x11":
+            force_focus(self.root)
+
         self.drag_offset_x = event.x
         self.drag_offset_y = event.y
 
@@ -162,6 +183,10 @@ class Renderer:
         )
 
         try:
+            # Reshape before update() so newly exposed pixels are repainted in the same frame.
+            if self.window_shape is not None:
+                self.window_shape.apply(self.current_frame)
+
             self.root.update()
         except tk.TclError:
             pass
