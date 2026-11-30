@@ -7,6 +7,7 @@ import tkinter as tk
 
 from core.events.event_bus import EventBus
 from core.character import Character
+from systems.platform.focus import force_focus
 from core.events.event_types import (
     EVENT_CONTEXT_MENU_REQUESTED,
     EVENT_ACTION_REQUESTED_KILL,
@@ -105,7 +106,8 @@ class ContextMenu:
             self._on_focus_out
         )
 
-        self.window.focus_force()
+        self.window.update_idletasks()
+        force_focus(self.window)
 
     def _show_actions(self):
 
