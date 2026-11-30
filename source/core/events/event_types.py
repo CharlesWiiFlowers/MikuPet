@@ -8,6 +8,7 @@ EVENT_ERROR = "error_event"
 # Config
 EVENT_CONFIG_LOADED = "config_loaded"
 EVENT_CONFIG_UPDATE = "config_updated"
+EVENT_CONFIG_CHANGE_REQUESTED = "config_change_requested"
 
 # Engine
 ENGINE_PRE_UPDATE = "engine_pre_update"

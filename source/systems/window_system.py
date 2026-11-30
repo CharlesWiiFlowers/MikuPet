@@ -7,23 +7,33 @@ from core.events import event_types
 from core.character import Character
 import platform
 
-from systems.platform.Windows.get_active_window import get_active_window_rect
-
 class WindowSystem:
     def __init__(self, bus: EventBus, character: Character):
         self.bus = bus
         self.character = character
         self.os_name = platform.system()
+        self.get_active_window_rect = self._active_window_source()
 
         self.previous_window_rect = 0
         self.previous_window_rect_sides = (0,0,0,0)
         
         self.bus.on(event_types.ENGINE_PRE_UPDATE, self.check_window)
 
-    def check_window(self, event):
+    def _active_window_source(self):
         if self.os_name == "Windows":
-            
-            rect = get_active_window_rect(self.bus)
+            from systems.platform.Windows.get_active_window import get_active_window_rect
+            return get_active_window_rect
+
+        if self.os_name == "Linux":
+            from systems.platform.Linux.get_active_window import get_active_window_rect
+            return get_active_window_rect
+
+        return None
+
+    def check_window(self, event):
+        if self.get_active_window_rect is not None:
+
+            rect = self.get_active_window_rect(self.bus)
 
             if rect[4] != self.previous_window_rect or rect[0:4] != self.previous_window_rect_sides:
                 self.previous_window_rect = rect[4]

@@ -41,7 +41,7 @@ MikuPet in action:
 ## 🚀 Quick Setup
 
 > [!NOTE]
-> MikuPet currently supports Windows only.
+> MikuPet supports Windows and Linux (X11, or Wayland through XWayland). The release download is for Windows; on Linux, run it from source (see [Linux](#-linux) below).
 
 The easiest way to use MikuPet is by downloading the latest release.
 
@@ -49,14 +49,22 @@ The easiest way to use MikuPet is by downloading the latest release.
 
 Go to the [Releases section](https://github.com/charleswiiflowers/MikuPet/releases) and download the latest `MikuPet.zip`.
 
-Extract the contents anywhere on your computer.
+Extract **the whole zip** anywhere on your computer (right-click → **Extract All**). Don't run `MikuPet.exe` from inside the zip.
 
 The folder should contain:
 
 ```text
 MikuPet.exe
+_internal/
 assets/
-data/
+```
+
+The `data/` folder is created automatically the first time MikuPet runs.
+
+To check your download, compare the SHA-256 shown next to `MikuPet.zip` on the Releases page with:
+
+```powershell
+Get-FileHash .\MikuPet.zip -Algorithm SHA256
 ```
 
 ### 2. Run MikuPet
@@ -69,6 +77,27 @@ MikuPet.exe
 
 MikuPet will appear on your desktop and start following your active window.
 
+### Troubleshooting
+
+* **Windows SmartScreen warning:** MikuPet isn't code-signed, so Windows may warn you about it as a new app. If you downloaded it from the official Releases page, choose **More info → Run anyway**.
+* **"Some of its files are missing or damaged" / `_tkinter` / `Tk data directory not found`:** the zip wasn't fully extracted, or your antivirus quarantined some files. Extract the whole zip again, keep `MikuPet.exe` next to its `_internal` and `assets` folders, and check your antivirus quarantine.
+* **Unexpected errors:** details are saved to `data/crash.log`. Please attach that file when you [report an issue](https://github.com/charleswiiflowers/MikuPet/issues).
+
+---
+
+### 🐧 Linux
+
+MikuPet needs Python 3.10+ with Tkinter and an X11 session (on Wayland, Tk runs through XWayland). For example, on Debian/Ubuntu:
+
+```bash
+sudo apt install python3-tk
+git clone https://github.com/charleswiiflowers/MikuPet.git
+cd MikuPet
+python3 source/main.py
+```
+
+On Linux, MikuPet follows the active window using the window manager's standard properties (`_NET_ACTIVE_WINDOW`). It removes the background with the X Shape extension, so it works with or without a compositor.
+
 ---
 
 ## Usage
@@ -80,6 +109,25 @@ After launching MikuPet, she will appear on your desktop and start her little de
 * Her animations and behaviors are managed automatically.
 
 More interaction features may be added in future versions.
+
+### ⚙️ Settings
+
+Right-click Miku and choose **Settings** to configure her. Changes apply immediately and are saved automatically.
+
+| Category  | Setting                  | Default | Range / values                     |
+|-----------|--------------------------|---------|------------------------------------|
+| General   | Character                | `miku`  | Folders in `assets/characters/`    |
+| Rendering | Frame rate (FPS)         | `60`    | 10 – 144                           |
+| Rendering | Always on top            | On      | On / Off                           |
+| Behavior  | Walk speed               | `5`     | 1 – 30 (pixels per frame)          |
+| Behavior  | Climb speed              | `5`     | 1 – 30 (pixels per frame)          |
+| Behavior  | Fall speed               | `10`    | 1 – 50 (pixels per frame)          |
+| Behavior  | Random sneezes           | On      | On / Off                           |
+| Behavior  | Sneeze min. interval (s) | `10`    | 1 – 3600                           |
+| Behavior  | Sneeze max. interval (s) | `90`    | 1 – 3600                           |
+
+Settings are stored in `data/config.json` (next to `MikuPet.exe`, or in the project root when running from source).
+Missing values are filled with defaults, out-of-range numbers are clamped, and invalid values are replaced with their defaults.
 
 ---
 
@@ -99,7 +147,15 @@ Then run the build script:
 .\scripts\build.ps1
 ```
 
+On Linux, use `./scripts/build.sh` and copy `assets/` next to the generated executable.
+
 The script will create the executable using PyInstaller.
+
+To run the automated tests (Python 3.12+ with Tkinter):
+
+```bash
+python -m unittest discover -s tests
+```
 
 The generated executable is designed to work with external folders:
 
@@ -156,8 +212,6 @@ Some especially valuable contributions would be:
 * Improving cross-platform compatibility.
 * Adding new characters or animations.
 * Improving internal systems.
-
-Linux support is also planned, but will be worked on later.
 
 ---
 

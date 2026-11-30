@@ -10,6 +10,7 @@ from core.events.event_bus import EventBus
 from core.events.event_types import (
     EVENT_ERROR,
     EVENT_CONFIG_LOADED,
+    EVENT_CONFIG_UPDATE,
     EVENT_ASSET_LOADED,
     EVENT_METADATA_ASSET_LOADED
 )
@@ -27,9 +28,16 @@ class AssetLoader:
 
         self.sheet: dict[str, SpriteSheet] = {}
 
+        self.loaded_character = None
+
         self.bus.on(
             EVENT_CONFIG_LOADED,
             self._on_config_loaded
+        )
+
+        self.bus.on(
+            EVENT_CONFIG_UPDATE,
+            self._on_config_updated
         )
 
 
@@ -80,6 +88,8 @@ class AssetLoader:
 
         self.sheet.clear()
 
+        self.loaded_character = selected_character
+
         self.bus.emit(
             EVENT_METADATA_ASSET_LOADED,
             source=self,
@@ -122,3 +132,11 @@ class AssetLoader:
         self.config = event.source
 
         self.load_character_assets()
+
+
+    def _on_config_updated(self, event):
+
+        self.config = event.source
+
+        if self.config.get("selected_character") != self.loaded_character:
+            self.load_character_assets()
