@@ -1,20 +1,25 @@
-from core.events.event_bus import EventBus
-from core.character import Character
-from core.config import Config
-from core.engine import Engine
-from render.animation import Animation
-from render.asset_loader import AssetLoader
-from render.renderer import Renderer
-from render.sprite import Sprite
-from systems.window_system import WindowSystem
-from actions.gravity import Gravity
-from actions.auto_walk import AutoWalk
-from actions.drag import DragSystem
-from actions.walk_up import WalkUp
-from actions.random.start_random_action import RandomActions
-from utils.logger import Logger
-from UI.context_menu import ContextMenu
-from objects.loaders.leek_loader import LeekLoader
+from utils import crash_report
+
+with crash_report.guard():
+    from core.events.event_bus import EventBus
+    from core.character import Character
+    from core.config import Config
+    from core.engine import Engine
+    from render.animation import Animation
+    from render.asset_loader import AssetLoader
+    from render.renderer import Renderer
+    from render.sprite import Sprite
+    from systems.window_system import WindowSystem
+    from actions.gravity import Gravity
+    from actions.auto_walk import AutoWalk
+    from actions.drag import DragSystem
+    from actions.walk_up import WalkUp
+    from actions.random.start_random_action import RandomActions
+    from utils.logger import Logger
+    from UI.context_menu import ContextMenu
+    from objects.loaders.leek_loader import LeekLoader
+
+    crash_report.install_tk_handler()
 
 import os
 
@@ -55,4 +60,5 @@ class Main():
         self.engine.start()
 
 if __name__ == "__main__":
-    Main()
+    with crash_report.guard():
+        Main()

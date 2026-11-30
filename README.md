@@ -49,14 +49,22 @@ The easiest way to use MikuPet is by downloading the latest release.
 
 Go to the [Releases section](https://github.com/charleswiiflowers/MikuPet/releases) and download the latest `MikuPet.zip`.
 
-Extract the contents anywhere on your computer.
+Extract **the whole zip** anywhere on your computer (right-click → **Extract All**). Don't run `MikuPet.exe` from inside the zip.
 
 The folder should contain:
 
 ```text
 MikuPet.exe
+_internal/
 assets/
-data/
+```
+
+The `data/` folder is created automatically the first time MikuPet runs.
+
+To check your download, compare the SHA-256 shown next to `MikuPet.zip` on the Releases page with:
+
+```powershell
+Get-FileHash .\MikuPet.zip -Algorithm SHA256
 ```
 
 ### 2. Run MikuPet
@@ -68,6 +76,12 @@ MikuPet.exe
 ```
 
 MikuPet will appear on your desktop and start following your active window.
+
+### Troubleshooting
+
+* **Windows SmartScreen warning:** MikuPet isn't code-signed, so Windows may warn you about it as a new app. If you downloaded it from the official Releases page, choose **More info → Run anyway**.
+* **"Some of its files are missing or damaged" / `_tkinter` / `Tk data directory not found`:** the zip wasn't fully extracted, or your antivirus quarantined some files. Extract the whole zip again, keep `MikuPet.exe` next to its `_internal` and `assets` folders, and check your antivirus quarantine.
+* **Unexpected errors:** details are saved to `data/crash.log`. Please attach that file when you [report an issue](https://github.com/charleswiiflowers/MikuPet/issues).
 
 ---
 
