@@ -37,7 +37,10 @@ class Character():
         )
 
     def _pre_update(self, event):
-        if self.is_dragging: self.change_animation("dragging")
+        if self.is_dragging:
+            # Dragging interrupts any one-shot action (sneeze, reaction) before it can finish.
+            self.change_animation("dragging")
+            self.is_doing_an_action = False
 
     def _on_sprite_changed(self, event):
         self.width = event.data.width()

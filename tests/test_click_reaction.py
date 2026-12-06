@@ -13,7 +13,7 @@ except Exception:  # No tkinter or no display available.
 
 from actions.click_reaction import ClickReaction
 from core.character import Character
-from core.events.event_types import EVENT_ASSET_LOADED, EVENT_CHARACTER_CLICKED, ENGINE_UPDATE
+from core.events.event_types import EVENT_ASSET_LOADED, EVENT_CHARACTER_CLICKED, ENGINE_PRE_UPDATE, ENGINE_UPDATE
 
 
 class ClickReactionTest(TempRootTestCase):
@@ -59,6 +59,16 @@ class ClickReactionTest(TempRootTestCase):
         self.bus.emit(EVENT_ASSET_LOADED, data={"idle": object()})
 
         self.assertEqual(self.character.animation_name, "idle")
+        self.assertFalse(self.character.is_doing_an_action)
+
+    def test_dragging_releases_the_action_lock(self):
+        self.bus.emit(EVENT_ASSET_LOADED, data={"idle": object(), "reaction": object()})
+        self.click()
+
+        self.character.is_dragging = True
+        self.bus.emit(ENGINE_PRE_UPDATE)
+
+        self.assertEqual(self.character.animation_name, "dragging")
         self.assertFalse(self.character.is_doing_an_action)
 
     def test_ignored_during_another_action(self):
