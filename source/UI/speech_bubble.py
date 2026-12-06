@@ -191,7 +191,7 @@ class SpeechBubble:
             y = int(top - height - self.GAP)
 
             # Keep the bubble on the monitor Miku is on.
-            area_left, area_top, area_width, _ = work_area(self.window, center_x, int(top))
+            area_left, area_top, area_width, _ = work_area(self.window, center_x, int(top + self.character.height / 2))
             x = max(area_left, min(x, area_left + area_width - width))
 
             if y < area_top:
