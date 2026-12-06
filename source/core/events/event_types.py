@@ -40,3 +40,6 @@ EVENT_ON_PADDING_CHANGE = "character_padding_change"
 # Context Menu
 EVENT_CONTEXT_MENU_REQUESTED = "context_menu_requested"
 EVENT_ACTION_REQUESTED_KILL = "action_requested_kill"
+
+# Speech bubbles
+EVENT_SPEECH_REQUESTED = "speech_requested"

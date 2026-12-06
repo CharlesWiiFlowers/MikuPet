@@ -17,6 +17,7 @@ with crash_report.guard():
     from actions.random.start_random_action import RandomActions
     from utils.logger import Logger
     from UI.context_menu import ContextMenu
+    from UI.speech_bubble import SpeechBubble
     from objects.loaders.leek_loader import LeekLoader
 
     crash_report.install_tk_handler()
@@ -51,6 +52,7 @@ class Main():
 
         # Initialize UI
         self.context_menu = ContextMenu(bus=self.bus, character=self.character)
+        self.speech_bubble = SpeechBubble(bus=self.bus, character=self.character)
 
         # Objects
         #self.leek_loader = LeekLoader()
