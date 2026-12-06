@@ -44,7 +44,7 @@ class SpeechBubble:
         self.fps = 60
         self.padding = [10, 10]
 
-        self.countdown = None   # frames until the next random phrase
+        self.countdown = None   # seconds until the next random phrase
         self.hide_in = 0        # frames until the visible bubble hides
 
         self.window = None
@@ -74,13 +74,15 @@ class SpeechBubble:
 
         self.fps = config.get_value("fps", self.fps)
         self.enabled = config.get_value("speech_bubbles.enabled", self.enabled)
-        self.interval = (
+
+        interval = (
             config.get_value("speech_bubbles.min", self.interval[0]),
             config.get_value("speech_bubbles.max", self.interval[1])
         )
 
-        # Keep a running countdown unless it no longer fits the new interval.
-        if self.countdown is None or self.countdown > self.interval[1] * self.fps:
+        # Keep a running countdown when unrelated settings change.
+        if self.countdown is None or interval != self.interval:
+            self.interval = interval
             self._schedule()
 
         if not self.enabled:
@@ -99,7 +101,7 @@ class SpeechBubble:
         self.say(event.data)
 
     def _schedule(self):
-        self.countdown = random.randint(*self.interval) * self.fps
+        self.countdown = random.randint(*self.interval)
 
     def _update(self, event):
         if self.window is not None:
@@ -119,9 +121,10 @@ class SpeechBubble:
         if self.countdown is None:
             self._schedule()
 
-        self.countdown -= 1
+        self.countdown -= 1 / self.fps
 
-        if self.countdown <= 0:
+        # Less than half a frame left (avoids float rounding leaving a tiny remainder).
+        if self.countdown < 0.5 / self.fps:
             self._schedule()
             self.say(random.choice(self.phrases))
 

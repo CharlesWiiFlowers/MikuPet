@@ -68,7 +68,7 @@ class SpeechBubbleTest(TempRootTestCase):
 
     def test_random_phrase_after_countdown(self):
         self.load_character({"phrases": ["Hi!"]})
-        self.bubble.countdown = 3
+        self.bubble.countdown = 3 / self.bubble.fps
 
         with mock.patch.object(self.bubble, "say") as say:
             self.tick(2)
@@ -77,24 +77,32 @@ class SpeechBubbleTest(TempRootTestCase):
             say.assert_called_once_with("Hi!")
 
         low, high = self.bubble.interval
-        self.assertTrue(low * self.bubble.fps <= self.bubble.countdown <= high * self.bubble.fps)
+        self.assertTrue(low <= self.bubble.countdown <= high)
+
+    def test_countdown_is_in_seconds_and_follows_interval_changes(self):
+        self.bubble.countdown = 50
+        self.config.set_value("fps", 120)
+        self.assertEqual(self.bubble.countdown, 50)
+
+        self.config.set_value("speech_bubbles.min", 100)
+        self.assertTrue(100 <= self.bubble.countdown <= 120)
 
     def test_no_phrase_when_disabled_dragging_or_menu_open(self):
         self.load_character({"phrases": ["Hi!"]})
 
         with mock.patch.object(self.bubble, "say") as say:
             self.config.set_value("speech_bubbles.enabled", False)
-            self.bubble.countdown = 1
+            self.bubble.countdown = 1 / self.bubble.fps
             self.tick(3)
 
             self.config.set_value("speech_bubbles.enabled", True)
             self.character.is_dragging = True
-            self.bubble.countdown = 1
+            self.bubble.countdown = 1 / self.bubble.fps
             self.tick(3)
 
             self.character.is_dragging = False
             self.bus.emit(EVENT_CONTEXT_MENU_REQUESTED, data={"x": 0, "y": 0})
-            self.bubble.countdown = 1
+            self.bubble.countdown = 1 / self.bubble.fps
             self.tick(3)
 
             say.assert_not_called()
@@ -106,7 +114,7 @@ class SpeechBubbleTest(TempRootTestCase):
 
         # Miku keeps keyboard focus after a click or drag; that shouldn't pause phrases.
         self.character.has_focus = True
-        self.bubble.countdown = 1
+        self.bubble.countdown = 1 / self.bubble.fps
 
         with mock.patch.object(self.bubble, "say") as say:
             self.tick(3)
@@ -114,7 +122,7 @@ class SpeechBubbleTest(TempRootTestCase):
 
     def test_no_phrase_without_phrases(self):
         self.load_character({})
-        self.bubble.countdown = 1
+        self.bubble.countdown = 1 / self.bubble.fps
 
         with mock.patch.object(self.bubble, "say") as say:
             self.tick(3)
