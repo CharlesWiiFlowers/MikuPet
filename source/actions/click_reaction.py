@@ -31,6 +31,11 @@ class ClickReaction:
     def _on_assets_loaded(self, event):
         self.has_animation = isinstance(event.data, dict) and self.ANIMATION in event.data
 
+        # The new character can't keep playing a reaction it doesn't have.
+        if not self.has_animation and self.character.animation_name == self.ANIMATION:
+            self.character.change_animation("idle")
+            self.character.is_doing_an_action = False
+
     def _on_click(self, event):
         if self.character.is_doing_an_action or self.hop:
             return

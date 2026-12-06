@@ -52,6 +52,15 @@ class ClickReactionTest(TempRootTestCase):
         self.assertTrue(self.character.is_doing_an_action)
         self.assertEqual(self.reaction.hop, [])
 
+    def test_switching_to_character_without_reaction_stops_it(self):
+        self.bus.emit(EVENT_ASSET_LOADED, data={"idle": object(), "reaction": object()})
+        self.click()
+
+        self.bus.emit(EVENT_ASSET_LOADED, data={"idle": object()})
+
+        self.assertEqual(self.character.animation_name, "idle")
+        self.assertFalse(self.character.is_doing_an_action)
+
     def test_ignored_during_another_action(self):
         self.character.is_doing_an_action = True
         self.click()
