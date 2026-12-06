@@ -17,7 +17,8 @@ from core.events.event_types import (
     ENGINE_UPDATE,
     ENGINE_RENDER,
     EVENT_METADATA_ASSET_LOADED,
-    EVENT_SPEECH_REQUESTED
+    EVENT_SPEECH_REQUESTED,
+    EVENT_CONTEXT_MENU_REQUESTED
 )
 
 
@@ -92,11 +93,24 @@ class SpeechBubbleTest(TempRootTestCase):
             self.tick(3)
 
             self.character.is_dragging = False
-            self.character.has_focus = True
+            self.bus.emit(EVENT_CONTEXT_MENU_REQUESTED, data={"x": 0, "y": 0})
             self.bubble.countdown = 1
             self.tick(3)
 
             say.assert_not_called()
+
+    def test_phrases_resume_after_menu_closes_and_ignore_focus(self):
+        self.load_character({"phrases": ["Hi!"]})
+        self.bus.emit(EVENT_CONTEXT_MENU_REQUESTED, data={"x": 0, "y": 0})
+        self.character.set_focus(False)
+
+        # Miku keeps keyboard focus after a click or drag; that shouldn't pause phrases.
+        self.character.has_focus = True
+        self.bubble.countdown = 1
+
+        with mock.patch.object(self.bubble, "say") as say:
+            self.tick(3)
+        say.assert_called_once_with("Hi!")
 
     def test_no_phrase_without_phrases(self):
         self.load_character({})

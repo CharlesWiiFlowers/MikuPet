@@ -17,6 +17,8 @@ from core.events.event_types import (
     ENGINE_UPDATE,
     EVENT_CONFIG_LOADED,
     EVENT_CONFIG_UPDATE,
+    EVENT_CONTEXT_MENU_REQUESTED,
+    EVENT_FOCUS_LOST,
     EVENT_METADATA_ASSET_LOADED,
     EVENT_ON_PADDING_CHANGE,
     EVENT_SPEECH_REQUESTED
@@ -46,12 +48,16 @@ class SpeechBubble:
         self.hide_in = 0        # frames until the visible bubble hides
 
         self.window = None
+        self.menu_open = False
 
         self.bus.on(EVENT_METADATA_ASSET_LOADED, self._load_phrases)
         self.bus.on(EVENT_CONFIG_LOADED, self._load_config)
         self.bus.on(EVENT_CONFIG_UPDATE, self._load_config)
         self.bus.on(EVENT_ON_PADDING_CHANGE, self._on_padding_changed)
         self.bus.on(EVENT_SPEECH_REQUESTED, self._on_speech_requested)
+        # The context menu calls character.set_focus() when it opens and set_focus(False) when it closes.
+        self.bus.on(EVENT_CONTEXT_MENU_REQUESTED, self._on_menu_opened)
+        self.bus.on(EVENT_FOCUS_LOST, self._on_menu_closed)
         self.bus.on(ENGINE_UPDATE, self._update)
         self.bus.on(ENGINE_RENDER, self._render)
 
@@ -83,6 +89,12 @@ class SpeechBubble:
     def _on_padding_changed(self, event):
         self.padding = event.data
 
+    def _on_menu_opened(self, event):
+        self.menu_open = True
+
+    def _on_menu_closed(self, event):
+        self.menu_open = False
+
     def _on_speech_requested(self, event):
         self.say(event.data)
 
@@ -101,7 +113,7 @@ class SpeechBubble:
             return
 
         # Don't interrupt dragging or the open context menu.
-        if self.character.is_dragging or self.character.has_focus:
+        if self.character.is_dragging or self.menu_open:
             return
 
         if self.countdown is None:
