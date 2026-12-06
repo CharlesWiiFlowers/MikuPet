@@ -106,6 +106,13 @@ class RendererClickTest(TempRootTestCase):
         self.press_and_release((300, 300), (302, 301))
         self.assertEqual(len(self.clicks), 1)
 
+    def test_drag_back_to_start_does_not_emit_click(self):
+        with mock.patch("render.renderer.force_focus"):
+            self.renderer._on_mouse_press(SimpleNamespace(x=10, y=10, x_root=300, y_root=300))
+        self.renderer._on_drag(SimpleNamespace(x_root=400, y_root=350))
+        self.renderer._on_mouse_release(SimpleNamespace(x_root=301, y_root=300))
+        self.assertEqual(self.clicks, [])
+
     def test_drag_does_not_emit_click(self):
         self.press_and_release((300, 300), (400, 250))
         self.assertEqual(self.clicks, [])

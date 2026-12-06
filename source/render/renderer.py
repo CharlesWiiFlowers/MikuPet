@@ -145,6 +145,12 @@ class Renderer:
 
     def _on_drag(self, event):
 
+        # Once the pointer leaves the click tolerance, this press is a drag, even if it comes back.
+        if self.press_position is not None:
+            press_x, press_y = self.press_position
+            if abs(event.x_root - press_x) > CLICK_TOLERANCE or abs(event.y_root - press_y) > CLICK_TOLERANCE:
+                self.press_position = None
+
         if self.character.has_focus == False: return
 
         self.character.is_dragging = True
