@@ -10,6 +10,7 @@ import random
 import tkinter as tk
 
 from core.character import Character
+from systems.monitor_bounds import work_area
 from core.events.event_bus import EventBus
 from core.events.event_types import (
     ENGINE_RENDER,
@@ -169,12 +170,16 @@ class SpeechBubble:
             left = self.character.position["x"] + self.padding[0]
             top = self.character.position["y"] - self.padding[1]
 
-            x = int(left + self.character.width / 2 - width / 2)
+            center_x = int(left + self.character.width / 2)
+
+            x = int(center_x - width / 2)
             y = int(top - height - self.GAP)
 
-            x = max(0, min(x, self.window.winfo_screenwidth() - width))
+            # Keep the bubble on the monitor Miku is on.
+            area_left, area_top, area_width, _ = work_area(self.window, center_x, int(top))
+            x = max(area_left, min(x, area_left + area_width - width))
 
-            if y < 0:
+            if y < area_top:
                 y = int(top + self.character.height + self.GAP)
 
             self.window.geometry(f"+{x}+{y}")
