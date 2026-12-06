@@ -13,6 +13,7 @@ All notable changes to this project will be documented in this file.
 - Settings panel in the context menu (character, FPS, always on top, movement speeds, random sneezes)
 - Linux support (X11 / XWayland): active-window tracking and a transparent background through the X Shape extension
 - `scripts/build.sh` to build on Linux
+- Miku reacts when clicked: she plays the character's `reaction` animation if `character.json` defines one (with `"loop": 1`), otherwise she does a little hop
 
 ### Changed
 
