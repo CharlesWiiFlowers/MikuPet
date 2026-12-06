@@ -35,6 +35,11 @@ class WindowSystem:
 
             rect = self.get_active_window_rect(self.bus)
 
+            # No foreground window (e.g. while focus moves to or from the context menu).
+            # An empty rect would make WalkUp climb towards y=0 and Miku fly off the screen.
+            if rect[4] == 0:
+                return
+
             if rect[4] != self.previous_window_rect or rect[0:4] != self.previous_window_rect_sides:
                 self.previous_window_rect = rect[4]
                 self.previous_window_rect_sides = rect[0:4]
