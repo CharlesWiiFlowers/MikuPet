@@ -32,6 +32,7 @@ MikuPet in action:
 * Follows the active window around your desktop.
 * Walks automatically across window boundaries.
 * Drag Miku around with your mouse.
+* Spawn several characters at once; each one acts on its own.
 * Animated sprite system with customizable characters.
 * Lightweight desktop companion built with Python.
 * Modular architecture designed for future extensions.
@@ -106,6 +107,7 @@ After launching MikuPet, she will appear on your desktop and start her little de
 
 * Miku will follow the active window.
 * You can drag her around with your mouse.
+* Right-click a character and choose **Spawn** to add another one next to her (up to 10). **Kill** removes only the character you right-clicked, **Kill all** removes all of them, and MikuPet closes when the last one is gone.
 * Her animations and behaviors are managed automatically.
 
 More interaction features may be added in future versions.
@@ -117,6 +119,7 @@ Right-click Miku and choose **Settings** to configure her. Changes apply immedia
 | Category  | Setting                  | Default | Range / values                     |
 |-----------|--------------------------|---------|------------------------------------|
 | General   | Character                | `miku`  | Folders in `assets/characters/`    |
+| General   | Characters at startup    | `1`     | 1 – 10                             |
 | Rendering | Frame rate (FPS)         | `60`    | 10 – 144                           |
 | Rendering | Always on top            | On      | On / Off                           |
 | Behavior  | Walk speed               | `5`     | 1 – 30 (pixels per frame)          |
@@ -189,6 +192,7 @@ MikuPet was rebuilt with a modular internal architecture.
 The current version includes:
 
 * Event-driven communication system.
+* A world (`source/world/`) that spawns and removes entities. Each character is an entity with its own event bus and systems; world-wide events (engine ticks, configuration, active window) are relayed to every entity. Objects will use the same system.
 * Engine update loop.
 * Configurable systems.
 * Character state management.

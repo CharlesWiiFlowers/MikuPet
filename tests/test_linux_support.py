@@ -74,7 +74,7 @@ class WindowSystemPlatformTest(unittest.TestCase):
     def window_system(self, os_name):
         bus = EventBus()
         with mock.patch("platform.system", return_value=os_name):
-            return WindowSystem(bus=bus, character=Character(bus=bus, pid=1))
+            return WindowSystem(bus=bus, pid=1)
 
     def test_linux_uses_x11_backend(self):
         self.assertIs(self.window_system("Linux").get_active_window_rect, linux_window.get_active_window_rect)
@@ -90,6 +90,24 @@ class WindowSystemPlatformTest(unittest.TestCase):
         system.check_window(None)
 
         self.assertEqual(updates, [{"left": 0, "top": 0, "right": 800, "bottom": 600, "pid": 99}])
+
+    def test_desktop_is_ignored_while_mikupet_has_focus(self):
+        system = self.window_system("Linux")
+        updates = []
+        system.bus.on(event_types.WINDOW_STATE_UPDATED, lambda event: updates.append(event.data))
+        focused = [True]
+        system.app_has_focus = lambda: focused[0]
+
+        system.get_active_window_rect = lambda bus: (0, 0, 800, 600, 42, 99)
+        system.check_window(None)
+        # Opening a character's menu: X11 reports the desktop (pid 0).
+        system.get_active_window_rect = lambda bus: (0, 0, 1920, 1080, 1, 0)
+        system.check_window(None)
+        self.assertEqual(len(updates), 1)
+
+        focused[0] = False
+        system.check_window(None)
+        self.assertEqual(updates[-1]["bottom"], 1080)
 
     def test_unsupported_platform_does_nothing(self):
         system = self.window_system("Darwin")

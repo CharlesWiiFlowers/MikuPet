@@ -37,6 +37,12 @@ class EventBus:
 
         self.listeners[event_name].append(callback)
 
+    def off(self, event_name: str, callback: Callable[[Event], None]):
+        """Unsubscribe a callback previously registered with ``on``."""
+        callbacks = self.listeners.get(event_name, [])
+        if callback in callbacks:
+            callbacks.remove(callback)
+
     def on_all(self, callback: Callable[[Event], None]):
         """Subscribe to every event.
 
@@ -64,10 +70,11 @@ class EventBus:
             source=source
         )
 
-        for callback in self.listeners[event_name]:
+        # Copies: a callback may subscribe or unsubscribe (spawn / despawn) while the event is delivered.
+        for callback in list(self.listeners[event_name]):
             callback(event)
 
-        for callback in self.global_listeners:
+        for callback in list(self.global_listeners):
             callback(event)
 
         if event_name != event_types.EVENT_EMIT: self.emit(event_name=event_types.EVENT_EMIT, source=self)

@@ -30,6 +30,10 @@ class Logger():
         self.log_file = self.log_dir / "events.log"
         self.log_long_file = self.log_dir / "detailed_events.log"
     
+    def attach(self, bus: EventBus):
+        """Also log the events of another bus (e.g. one character's own bus)."""
+        bus.on_all(callback=self.write_log)
+
     def write_log(self, event:Event):
 
         # TODO: Add a blacklist

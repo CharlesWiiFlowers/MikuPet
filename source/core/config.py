@@ -18,6 +18,7 @@ class Config:
 
     DEFAULT_CONFIG = {
         "selected_character": "miku",
+        "startup_characters": 1,
         "debug": True,
         "fps": 60,
         "always_on_top": True,
@@ -56,6 +57,7 @@ class Config:
     # Entries without a category are validated but not shown in the settings panel.
     SETTINGS = (
         {"key": "selected_character", "type": "choice", "category": "General", "label": "Character"},
+        {"key": "startup_characters", "type": "int", "min": 1, "max": 10, "category": "General", "label": "Characters at startup"},
         {"key": "debug", "type": "bool"},
         {"key": "fps", "type": "int", "min": 10, "max": 144, "category": "Rendering", "label": "Frame rate (FPS)"},
         {"key": "always_on_top", "type": "bool", "category": "Rendering", "label": "Always on top"},

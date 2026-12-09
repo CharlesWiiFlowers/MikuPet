@@ -20,9 +20,12 @@ from render.sprite_sheet import SpriteSheet
 
 class AssetLoader:
 
-    def __init__(self, bus: EventBus):
+    def __init__(self, bus: EventBus, character_name: str | None = None):
 
         self.bus = bus
+
+        # None follows the "selected_character" setting; a name keeps that character.
+        self.character_name = character_name
 
         self.config = None
 
@@ -54,7 +57,7 @@ class AssetLoader:
             )
             return
 
-        selected_character = self.config.get(
+        selected_character = self.character_name or self.config.get(
             "selected_character",
             "miku"
         )
@@ -138,5 +141,5 @@ class AssetLoader:
 
         self.config = event.source
 
-        if self.config.get("selected_character") != self.loaded_character:
+        if self.character_name is None and self.config.get("selected_character") != self.loaded_character:
             self.load_character_assets()
