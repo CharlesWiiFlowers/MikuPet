@@ -4,6 +4,7 @@ from unittest import mock
 import helpers  # noqa: F401  (adds source/ to sys.path)
 
 from core.events.event_bus import EventBus
+from core.events import event_types
 from core.character import Character
 from systems.platform.Linux import get_active_window as linux_window
 from systems.platform.Linux.window_shape import pack_mask
@@ -77,6 +78,18 @@ class WindowSystemPlatformTest(unittest.TestCase):
 
     def test_linux_uses_x11_backend(self):
         self.assertIs(self.window_system("Linux").get_active_window_rect, linux_window.get_active_window_rect)
+
+    def test_empty_active_window_is_ignored(self):
+        system = self.window_system("Linux")
+        updates = []
+        system.bus.on(event_types.WINDOW_STATE_UPDATED, lambda event: updates.append(event.data))
+
+        system.get_active_window_rect = lambda bus: (0, 0, 800, 600, 42, 99)
+        system.check_window(None)
+        system.get_active_window_rect = lambda bus: (0, 0, 0, 0, 0, 0)
+        system.check_window(None)
+
+        self.assertEqual(updates, [{"left": 0, "top": 0, "right": 800, "bottom": 600, "pid": 99}])
 
     def test_unsupported_platform_does_nothing(self):
         system = self.window_system("Darwin")

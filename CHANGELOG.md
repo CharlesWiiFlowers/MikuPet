@@ -23,6 +23,7 @@ All notable changes to this project will be documented in this file.
 
 ### Fixed
 
+- Miku no longer flies off the top of the screen when there is briefly no active window (for example, when opening or closing the right-click menu)
 - The engine loop now honors the configured FPS
 - An incompletely extracted release now shows a clear message instead of a `_tkinter` / `Tk data directory not found` traceback
 - Startup and runtime errors are saved to `data/crash.log` and shown in a message box, since the executable has no console
