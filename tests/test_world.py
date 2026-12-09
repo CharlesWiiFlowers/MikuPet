@@ -124,6 +124,16 @@ class WorldTest(TempRootTestCase):
         self.assertEqual(spawned.asset_loader.loaded_character, "miku")
         self.assertEqual(spawned.gravity.current_window["bottom"], 600)
 
+    def test_open_menu_counts_as_focus(self):
+        (first,) = self.load()
+        self.assertFalse(self.world.has_focus())
+        first.bus.emit(EVENT_CONTEXT_MENU_REQUESTED, data={"x": 200, "y": 300})
+        # The sprite window loses focus to the menu.
+        first.character.has_focus = False
+        self.assertTrue(self.world.has_focus())
+        first.context_menu._close()
+        self.assertFalse(self.world.has_focus())
+
     def test_spawn_limit(self):
         self.load()
         for _ in range(20):
