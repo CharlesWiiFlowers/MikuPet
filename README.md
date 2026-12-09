@@ -34,6 +34,10 @@ MikuPet in action:
 * Drag Miku around with your mouse.
 * Spawn several characters at once; each one acts on its own.
 * Leeks fall from time to time, and Miku walks over to eat them.
+* Says random phrases in speech bubbles; each character has its own phrases.
+* Reacts when you click her.
+* Settings panel in the right-click menu.
+* Runs on Windows and Linux (X11 / XWayland).
 * Animated sprite system with customizable characters.
 * Lightweight desktop companion built with Python.
 * Modular architecture designed for future extensions.
@@ -110,9 +114,10 @@ After launching MikuPet, she will appear on your desktop and start her little de
 * You can drag her around with your mouse.
 * Right-click a character and choose **Spawn** to add another one next to her (up to 10). **Kill** removes only the character you right-clicked, **Kill all** removes all of them, and MikuPet closes when the last one is gone.
 * From time to time a leek falls from the top of the active window. Miku is surprised, walks over to it and eats it; with several characters, only one goes for each leek. There are never more leeks than characters, and a leek nobody eats disappears after 2 minutes. The surprise and eating animations are the `surprise` and `eat` entries in the character's `character.json` (Miku ships with default frames in `sprites/surprise.png` and `sprites/eat.png`); a character without them skips the surprise and eats without an animation.
+* Click her and she reacts.
+* Every now and then she says something in a speech bubble. Click the bubble to close it.
+* Right-click her to open the menu: **Settings** and **Kill**.
 * Her animations and behaviors are managed automatically.
-
-More interaction features may be added in future versions.
 
 ### ⚙️ Settings
 
@@ -136,9 +141,38 @@ Right-click Miku and choose **Settings** to configure her. Changes apply immedia
 | Behavior  | Falling leeks            | On      | On / Off                           |
 | Behavior  | Leek min. interval (s)   | `20`    | 5 – 3600                           |
 | Behavior  | Leek max. interval (s)   | `200`   | 5 – 3600                           |
+| Behavior  | Random phrases           | On      | On / Off                           |
+| Behavior  | Phrase min. interval (s) | `30`    | 5 – 3600                           |
+| Behavior  | Phrase max. interval (s) | `120`   | 5 – 3600                           |
 
 Settings are stored in `data/config.json` (next to `MikuPet.exe`, or in the project root when running from source).
 Missing values are filled with defaults, out-of-range numbers are clamped, and invalid values are replaced with their defaults.
+
+### 🎭 Character phrases and reactions
+
+Phrases and the click reaction belong to each character, so they live in its `assets/characters/<name>/character.json`:
+
+```json
+{
+    "name": "Hatsune Miku",
+    "phrases": [
+        "Miku Miku ni shite ageru! ♪",
+        "Don't forget to take a break!"
+    ],
+    "animations": {
+        "reaction": {
+            "file": "sprites/reaction.png",
+            "metadata": "metadata/reaction.json",
+            "fps": 9,
+            "loop": 1,
+            "padding": [8, 5]
+        }
+    }
+}
+```
+
+* `phrases` is optional. A character without it doesn't talk.
+* `reaction` is an optional animation played when the character is clicked. Use `"loop": 1` so it goes back to idle when it ends. Without it, the character does a little hop.
 
 ---
 
