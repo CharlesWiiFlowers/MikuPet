@@ -32,6 +32,8 @@ MikuPet in action:
 * Follows the active window around your desktop.
 * Walks automatically across window boundaries.
 * Drag Miku around with your mouse.
+* Spawn several characters at once; each one acts on its own.
+* Leeks fall from time to time, and Miku walks over to eat them.
 * Says random phrases in speech bubbles; each character has its own phrases.
 * Reacts when you click her.
 * Settings panel in the right-click menu.
@@ -110,6 +112,8 @@ After launching MikuPet, she will appear on your desktop and start her little de
 
 * Miku will follow the active window.
 * You can drag her around with your mouse.
+* Right-click a character and choose **Spawn** to add another one next to her (up to 10). **Kill** removes only the character you right-clicked, **Kill all** removes all of them, and MikuPet closes when the last one is gone.
+* From time to time a leek falls from the top of the active window. Miku is surprised, walks over to it and eats it; with several characters, only one goes for each leek. There are never more leeks than characters, and a leek nobody eats disappears after 2 minutes. The surprise and eating animations are the `surprise` and `eat` entries in the character's `character.json` (Miku ships with default frames in `sprites/surprise.png` and `sprites/eat.png`); a character without them skips the surprise and eats without an animation.
 * Click her and she reacts.
 * Every now and then she says something in a speech bubble. Click the bubble to close it.
 * Right-click her to open the menu: **Settings** and **Kill**.
@@ -122,6 +126,7 @@ Right-click Miku and choose **Settings** to configure her. Changes apply immedia
 | Category  | Setting                  | Default | Range / values                     |
 |-----------|--------------------------|---------|------------------------------------|
 | General   | Character                | `miku`  | Folders in `assets/characters/`    |
+| General   | Characters at startup    | `1`     | 1 – 10                             |
 | Rendering | Frame rate (FPS)         | `60`    | 10 – 144                           |
 | Rendering | Always on top            | On      | On / Off                           |
 | Behavior  | Walk speed               | `5`     | 1 – 30 (pixels per frame)          |
@@ -130,6 +135,12 @@ Right-click Miku and choose **Settings** to configure her. Changes apply immedia
 | Behavior  | Random sneezes           | On      | On / Off                           |
 | Behavior  | Sneeze min. interval (s) | `10`    | 1 – 3600                           |
 | Behavior  | Sneeze max. interval (s) | `90`    | 1 – 3600                           |
+| Behavior  | Random walks             | On      | On / Off                           |
+| Behavior  | Walk min. interval (s)   | `15`    | 1 – 3600                           |
+| Behavior  | Walk max. interval (s)   | `60`    | 1 – 3600                           |
+| Behavior  | Falling leeks            | On      | On / Off                           |
+| Behavior  | Leek min. interval (s)   | `20`    | 5 – 3600                           |
+| Behavior  | Leek max. interval (s)   | `200`   | 5 – 3600                           |
 | Behavior  | Random phrases           | On      | On / Off                           |
 | Behavior  | Phrase min. interval (s) | `30`    | 5 – 3600                           |
 | Behavior  | Phrase max. interval (s) | `120`   | 5 – 3600                           |
@@ -220,6 +231,7 @@ MikuPet was rebuilt with a modular internal architecture.
 The current version includes:
 
 * Event-driven communication system.
+* A world (`source/world/`) that spawns and removes entities. Each character is an entity with its own event bus and systems; world-wide events (engine ticks, configuration, active window) are relayed to every entity. Objects will use the same system.
 * Engine update loop.
 * Configurable systems.
 * Character state management.

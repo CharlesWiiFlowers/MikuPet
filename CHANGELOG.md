@@ -15,12 +15,19 @@ All notable changes to this project will be documented in this file.
 - `scripts/build.sh` to build on Linux
 - Speech bubbles with random phrases (white bubble, cyan border). Phrases are defined per character in `character.json` (`"phrases"`), and the interval can be changed in Settings
 - Miku reacts when clicked: she plays the character's `reaction` animation if `character.json` defines one (with `"loop": 1`), otherwise she does a little hop
+- Random walks: from time to time Miku strolls along the active window, changing direction or stopping at random, and keeps a margin so she never leaves it. The interval can be changed in Settings
+- Several characters at once: right-click a character and choose **Spawn** to add another one next to it. **Kill** removes only that character, **Kill all** removes every one, and MikuPet closes when the last one is gone. Each character moves, talks and acts on its own
+- "Characters at startup" setting (1 – 10, default 1)
+- Falling leeks: from time to time a leek falls from the top of the active window (never more leeks than characters). Miku is surprised when it falls, walks to it once it lands on her ground and eats it. Default `surprise` and `eat` animations for Miku; uneaten leeks disappear after 2 minutes. "Falling leeks" and its interval can be changed in Settings
 
 ### Changed
 
 - Settings are validated and saved to `data/config.json`; changes apply immediately
 - Walk, climb and fall speeds are now read from the configuration instead of being hardcoded
+- Random actions (sneezing, talking, walking) never overlap, and Miku rests for 2 s between them
 - The detailed event log now follows the `debug` setting
+- The project now models a world: `source/world/` spawns and removes entities (characters now, objects later). Each entity gets its own event bus, so its systems stay independent while world events (engine ticks, config, active window) reach all of them
+- On Linux, opening one character's menu no longer makes the other characters fall to the bottom of the screen
 
 ### Fixed
 

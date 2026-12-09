@@ -11,6 +11,8 @@ from systems.monitor_bounds import work_area
 from core.events.event_types import (
     EVENT_CONTEXT_MENU_REQUESTED,
     EVENT_ACTION_REQUESTED_KILL,
+    EVENT_ACTION_REQUESTED_KILL_ALL,
+    EVENT_SPAWN_REQUESTED,
     EVENT_CONFIG_LOADED,
     EVENT_CONFIG_UPDATE,
     EVENT_CONFIG_CHANGE_REQUESTED
@@ -26,11 +28,14 @@ class ContextMenu:
     ACCENT_HOVER = "#5DE2D6"
     TEXT = "#FFFFFF"
 
-    def __init__(self, bus: EventBus, character: Character):
+    def __init__(self, bus: EventBus, character: Character, population=None):
 
         self.bus = bus
 
         self.character = character
+
+        # Returns how many characters are on the desktop (None: only this one).
+        self.population = population
 
         self.config = None
 
@@ -115,12 +120,46 @@ class ContextMenu:
 
         self._title("Do an action")
 
+        if self.config is not None and self.config.available_characters():
+            self._button("Spawn", self._show_spawn)
+
         self._button("Kill", self._kill)
+
+        if self.population is not None and self.population() > 1:
+            self._button("Kill all", self._kill_all)
 
         if self.config is not None:
             self._button("Settings", self._show_settings)
 
         self._place()
+
+    def _show_spawn(self):
+
+        self._clear()
+
+        self._title("Spawn")
+
+        for name in self.config.available_characters():
+            self._button(name.capitalize(), lambda name=name: self._spawn(name))
+
+        self._button("Back", self._show_actions, pady=(10, 6))
+
+        self._place()
+
+    def _spawn(self, name: str):
+
+        # Next to this character; gravity takes it from there.
+        self.bus.emit(
+            EVENT_SPAWN_REQUESTED,
+            source=self,
+            data={
+                "character": name,
+                "x": self.character.position["x"] + self.character.width + 10,
+                "y": self.character.position["y"]
+            }
+        )
+
+        self._close()
 
     def _show_settings(self):
 
@@ -359,6 +398,15 @@ class ContextMenu:
 
         self.bus.emit(
             EVENT_ACTION_REQUESTED_KILL,
+            source=self
+        )
+
+        self._close()
+
+    def _kill_all(self):
+
+        self.bus.emit(
+            EVENT_ACTION_REQUESTED_KILL_ALL,
             source=self
         )
 

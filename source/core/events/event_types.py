@@ -41,6 +41,18 @@ EVENT_ON_PADDING_CHANGE = "character_padding_change"
 # Context Menu
 EVENT_CONTEXT_MENU_REQUESTED = "context_menu_requested"
 EVENT_ACTION_REQUESTED_KILL = "action_requested_kill"
+EVENT_ACTION_REQUESTED_KILL_ALL = "action_requested_kill_all"
+
+# World
+EVENT_SPAWN_REQUESTED = "spawn_requested"
+EVENT_ENTITY_SPAWNED = "entity_spawned"
+EVENT_ENTITY_DESPAWNED = "entity_despawned"
 
 # Speech bubbles
 EVENT_SPEECH_REQUESTED = "speech_requested"
+
+# Random actions
+EVENT_RANDOM_WALK_REQUESTED = "random_walk_requested"
+
+# Another behavior (e.g. going for a leek) needs the character: stop interruptible actions
+EVENT_ACTION_INTERRUPT_REQUESTED = "action_interrupt_requested"

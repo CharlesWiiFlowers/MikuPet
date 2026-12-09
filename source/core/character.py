@@ -1,7 +1,11 @@
+import time
+
 from core.events.event_bus import EventBus
 from core.events.event_types import EVENT_SPRITE_FRAME_CHANGED, EVENT_CHARACTER_ANIMATION_CHANGED, ENGINE_PRE_UPDATE, EVENT_ON_FOCUS, EVENT_FOCUS_LOST
 
 class Character():
+    ACTION_COOLDOWN = 2.0  # seconds of rest between two random actions
+
     def __init__(self, bus:EventBus, pid:int) -> None:
         self.bus = bus
 
@@ -15,6 +19,8 @@ class Character():
         self.is_dragging = False
         self.animation_name = "idle"
         self.is_doing_an_action = False
+        self.is_talking = False
+        self.last_busy_at = float("-inf")
 
         self.bus.on(
             EVENT_SPRITE_FRAME_CHANGED,
@@ -36,11 +42,24 @@ class Character():
             source=self
         )
 
+    def is_busy(self) -> bool:
+        return self.is_doing_an_action or self.is_talking or self.is_dragging
+
+    def can_start_action(self) -> bool:
+        """Random actions never overlap and always leave a short pause between them."""
+        return (
+            not self.is_busy()
+            and time.monotonic() - self.last_busy_at >= self.ACTION_COOLDOWN
+        )
+
     def _pre_update(self, event):
         if self.is_dragging:
             # Dragging interrupts any one-shot action (sneeze, reaction) before it can finish.
             self.change_animation("dragging")
             self.is_doing_an_action = False
+
+        if self.is_busy():
+            self.last_busy_at = time.monotonic()
 
     def _on_sprite_changed(self, event):
         self.width = event.data.width()

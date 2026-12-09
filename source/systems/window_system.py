@@ -4,13 +4,16 @@ This module contains the WindowSystem class, which is responsible for managing w
 
 from core.events.event_bus import EventBus
 from core.events import event_types
-from core.character import Character
 import platform
 
 class WindowSystem:
-    def __init__(self, bus: EventBus, character: Character):
+    def __init__(self, bus: EventBus, pid: int, app_has_focus=None):
         self.bus = bus
-        self.character = character
+        self.pid = pid  # MikuPet's own windows are not followed
+
+        # On X11 MikuPet's windows are not managed, so focusing one (e.g. opening
+        # the menu) reports the desktop: the other characters would fall to it.
+        self.app_has_focus = app_has_focus or (lambda: False)
         self.os_name = platform.system()
         self.get_active_window_rect = self._active_window_source()
 
@@ -40,11 +43,14 @@ class WindowSystem:
             if rect[4] == 0:
                 return
 
+            if rect[5] == 0 and self.app_has_focus():
+                return
+
             if rect[4] != self.previous_window_rect or rect[0:4] != self.previous_window_rect_sides:
                 self.previous_window_rect = rect[4]
                 self.previous_window_rect_sides = rect[0:4]
 
-                if self.character.get_PID() == rect[5]:
+                if self.pid == rect[5]:
                     return
                 
                 self.bus.emit(

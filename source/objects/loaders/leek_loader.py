@@ -1,25 +1,20 @@
-from pathlib import Path
 import tkinter as tk
 
 from core.file_system import FileSystem
-from objects.leek import Leek
 
 
 class LeekLoader:
+    """Loads the leek sprite (assets/objects/leek.png), scaled down to about SIZE px."""
 
-    def __init__(self) -> None:
-        self.project_root = FileSystem.root()
-        self.project_root.mkdir(exist_ok=True)
+    SIZE = 50
 
-    def load(self) -> Leek:
+    _image = None
 
-        leek = Leek()
+    @classmethod
+    def load(cls) -> tk.PhotoImage:
+        if cls._image is None:
+            image = tk.PhotoImage(file=FileSystem.assets("objects", "leek.png"))
+            factor = max(1, round(max(image.width(), image.height()) / cls.SIZE))
+            cls._image = image.subsample(factor)
 
-        leek.image = tk.PhotoImage(
-            file=self.project_root / "assets" / "objects" / "leek.png"
-        )
-
-        leek.width = leek.image.width()
-        leek.height = leek.image.height()
-
-        return leek
+        return cls._image

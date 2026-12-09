@@ -29,7 +29,7 @@ class ConfigDefaultsTest(TempRootTestCase):
         self.assertEqual(config["fps"], 60)
         self.assertEqual(config.get_value("random_actions.sneeze.min"), 10)
         self.assertEqual(config.get_value("random_actions.sneeze.max"), 90)
-        self.assertEqual(config.get_value("random_objects_spawn.leek"), {"min": 20, "max": 200})
+        self.assertEqual(config.get_value("random_objects_spawn.leek"), {"enabled": True, "min": 20, "max": 200})
 
     def test_new_defaults_match_previous_hardcoded_values(self):
         config = Config(bus=self.bus)

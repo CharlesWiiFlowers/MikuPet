@@ -28,7 +28,8 @@ class Renderer:
         self.bus = bus
         self.character = character
 
-        self.root = tk.Tk()
+        # One window per character, all sharing the World's hidden Tk root.
+        self.root = tk.Toplevel()
 
         self.frame_padding = [10, 10]
         self.drag_offset_x = 0
@@ -102,6 +103,15 @@ class Renderer:
             self.window_shape = WindowShape(self.root)
         except OSError as e:
             self.bus.emit(EVENT_ERROR, data={"error": f"Window transparency is unavailable: {e}"}, source=self)
+
+    def destroy(self):
+        if self.window_shape is not None:
+            self.window_shape.destroy()
+
+        try:
+            self.root.destroy()
+        except tk.TclError:
+            pass
 
     def _load_config(self, event):
         self.root.attributes("-topmost", bool(event.source.get("always_on_top", True)))

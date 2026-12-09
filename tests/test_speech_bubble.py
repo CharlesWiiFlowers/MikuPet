@@ -79,6 +79,24 @@ class SpeechBubbleTest(TempRootTestCase):
         low, high = self.bubble.interval
         self.assertTrue(low <= self.bubble.countdown <= high)
 
+    def test_phrase_waits_for_other_actions_and_marks_talking(self):
+        self.load_character({"phrases": ["Hi!"]})
+        self.bubble.countdown = 1 / self.bubble.fps
+        self.character.is_doing_an_action = True  # e.g. sneezing
+
+        self.tick(30)
+        self.assertIsNone(self.bubble.window)
+        self.assertEqual(self.bubble.countdown, 0)
+
+        self.character.is_doing_an_action = False
+        self.character.last_busy_at = float("-inf")
+        self.tick()
+        self.assertIsNotNone(self.bubble.window)
+        self.assertTrue(self.character.is_talking)
+
+        self.bubble.hide()
+        self.assertFalse(self.character.is_talking)
+
     def test_countdown_is_in_seconds_and_follows_interval_changes(self):
         self.bubble.countdown = 50
         self.config.set_value("fps", 120)

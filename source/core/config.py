@@ -18,6 +18,7 @@ class Config:
 
     DEFAULT_CONFIG = {
         "selected_character": "miku",
+        "startup_characters": 1,
         "debug": True,
         "fps": 60,
         "always_on_top": True,
@@ -31,6 +32,11 @@ class Config:
                 "enabled": True,
                 "min": 10,
                 "max": 90
+            },
+            "walk": {
+                "enabled": True,
+                "min": 15,
+                "max": 60
             }
         },
         "speech_bubbles": {
@@ -40,6 +46,7 @@ class Config:
         },
         "random_objects_spawn": {
             "leek": {
+                "enabled": True,
                 "min": 20,
                 "max": 200      
             }
@@ -51,6 +58,7 @@ class Config:
     # Entries without a category are validated but not shown in the settings panel.
     SETTINGS = (
         {"key": "selected_character", "type": "choice", "category": "General", "label": "Character"},
+        {"key": "startup_characters", "type": "int", "min": 1, "max": 10, "category": "General", "label": "Characters at startup"},
         {"key": "debug", "type": "bool"},
         {"key": "fps", "type": "int", "min": 10, "max": 144, "category": "Rendering", "label": "Frame rate (FPS)"},
         {"key": "always_on_top", "type": "bool", "category": "Rendering", "label": "Always on top"},
@@ -60,6 +68,12 @@ class Config:
         {"key": "random_actions.sneeze.enabled", "type": "bool", "category": "Behavior", "label": "Random sneezes"},
         {"key": "random_actions.sneeze.min", "type": "int", "min": 1, "max": 3600, "category": "Behavior", "label": "Sneeze min. interval (s)"},
         {"key": "random_actions.sneeze.max", "type": "int", "min": 1, "max": 3600, "category": "Behavior", "label": "Sneeze max. interval (s)"},
+        {"key": "random_actions.walk.enabled", "type": "bool", "category": "Behavior", "label": "Random walks"},
+        {"key": "random_actions.walk.min", "type": "int", "min": 1, "max": 3600, "category": "Behavior", "label": "Walk min. interval (s)"},
+        {"key": "random_actions.walk.max", "type": "int", "min": 1, "max": 3600, "category": "Behavior", "label": "Walk max. interval (s)"},
+        {"key": "random_objects_spawn.leek.enabled", "type": "bool", "category": "Behavior", "label": "Falling leeks"},
+        {"key": "random_objects_spawn.leek.min", "type": "int", "min": 5, "max": 3600, "category": "Behavior", "label": "Leek min. interval (s)"},
+        {"key": "random_objects_spawn.leek.max", "type": "int", "min": 5, "max": 3600, "category": "Behavior", "label": "Leek max. interval (s)"},
         {"key": "speech_bubbles.enabled", "type": "bool", "category": "Behavior", "label": "Random phrases"},
         {"key": "speech_bubbles.min", "type": "int", "min": 5, "max": 3600, "category": "Behavior", "label": "Phrase min. interval (s)"},
         {"key": "speech_bubbles.max", "type": "int", "min": 5, "max": 3600, "category": "Behavior", "label": "Phrase max. interval (s)"},
@@ -68,7 +82,9 @@ class Config:
     # (min key, max key) pairs that must satisfy min <= max.
     RANGES = (
         ("random_actions.sneeze.min", "random_actions.sneeze.max"),
+        ("random_actions.walk.min", "random_actions.walk.max"),
         ("speech_bubbles.min", "speech_bubbles.max"),
+        ("random_objects_spawn.leek.min", "random_objects_spawn.leek.max"),
     )
 
     def __init__(self, bus: EventBus) -> None:
