@@ -33,6 +33,11 @@ class Config:
                 "max": 90
             }
         },
+        "speech_bubbles": {
+            "enabled": True,
+            "min": 30,
+            "max": 120
+        },
         "random_objects_spawn": {
             "leek": {
                 "min": 20,
@@ -55,11 +60,15 @@ class Config:
         {"key": "random_actions.sneeze.enabled", "type": "bool", "category": "Behavior", "label": "Random sneezes"},
         {"key": "random_actions.sneeze.min", "type": "int", "min": 1, "max": 3600, "category": "Behavior", "label": "Sneeze min. interval (s)"},
         {"key": "random_actions.sneeze.max", "type": "int", "min": 1, "max": 3600, "category": "Behavior", "label": "Sneeze max. interval (s)"},
+        {"key": "speech_bubbles.enabled", "type": "bool", "category": "Behavior", "label": "Random phrases"},
+        {"key": "speech_bubbles.min", "type": "int", "min": 5, "max": 3600, "category": "Behavior", "label": "Phrase min. interval (s)"},
+        {"key": "speech_bubbles.max", "type": "int", "min": 5, "max": 3600, "category": "Behavior", "label": "Phrase max. interval (s)"},
     )
 
     # (min key, max key) pairs that must satisfy min <= max.
     RANGES = (
         ("random_actions.sneeze.min", "random_actions.sneeze.max"),
+        ("speech_bubbles.min", "speech_bubbles.max"),
     )
 
     def __init__(self, bus: EventBus) -> None:

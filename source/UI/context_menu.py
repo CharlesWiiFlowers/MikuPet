@@ -2,12 +2,12 @@
 MikuPet context menu.
 """
 
-import ctypes
 import tkinter as tk
 
 from core.events.event_bus import EventBus
 from core.character import Character
 from systems.platform.focus import force_focus
+from systems.monitor_bounds import work_area
 from core.events.event_types import (
     EVENT_CONTEXT_MENU_REQUESTED,
     EVENT_ACTION_REQUESTED_KILL,
@@ -324,7 +324,7 @@ class ContextMenu:
         x, y = self.position
 
         # Keep the panel inside the monitor that was clicked.
-        left, top, width, height = self._monitor_bounds(*self.click)
+        left, top, width, height = work_area(self.window, *self.click)
         x = max(left, min(x, left + width - self.window.winfo_reqwidth()))
         y = max(top, min(y, top + height - self.window.winfo_reqheight()))
 
@@ -333,38 +333,6 @@ class ContextMenu:
         )
 
         self.window.focus_set()
-
-    def _monitor_bounds(self, x, y):
-
-        try:
-            from ctypes import wintypes
-
-            class MONITORINFO(ctypes.Structure):
-                _fields_ = [
-                    ("cbSize", wintypes.DWORD),
-                    ("rcMonitor", wintypes.RECT),
-                    ("rcWork", wintypes.RECT),
-                    ("dwFlags", wintypes.DWORD),
-                ]
-
-            user32 = ctypes.windll.user32
-            user32.MonitorFromPoint.restype = wintypes.HANDLE
-            user32.MonitorFromPoint.argtypes = [wintypes.POINT, wintypes.DWORD]
-            user32.GetMonitorInfoW.argtypes = [wintypes.HANDLE, ctypes.POINTER(MONITORINFO)]
-
-            MONITOR_DEFAULTTONEAREST = 2
-            monitor = user32.MonitorFromPoint(wintypes.POINT(x, y), MONITOR_DEFAULTTONEAREST)
-
-            info = MONITORINFO()
-            info.cbSize = ctypes.sizeof(MONITORINFO)
-
-            if monitor and user32.GetMonitorInfoW(monitor, ctypes.byref(info)):
-                rect = info.rcWork
-                return rect.left, rect.top, rect.right - rect.left, rect.bottom - rect.top
-        except (AttributeError, OSError):
-            pass
-
-        return 0, 0, self.window.winfo_screenwidth(), self.window.winfo_screenheight()
 
     def _on_focus_out(self, event):
 

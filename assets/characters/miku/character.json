@@ -3,6 +3,18 @@
     "scale": 1.0,
     "version": "1.0",
     "author": "BYP Studio and Chaim Videogames",
+    "phrases": [
+        "Miku Miku ni shite ageru! \u266a",
+        "La la la~ \u266a",
+        "Have you had any water today?",
+        "Don't forget to take a break!",
+        "What are you working on?",
+        "You're doing great!",
+        "Ganbatte!",
+        "Let's sing together!",
+        "I could really go for a leek right now...",
+        "*hums a melody*"
+    ],
     "animations": {
         "idle": {
             "file": "sprites/idle.png",
