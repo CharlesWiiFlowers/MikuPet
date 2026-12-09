@@ -50,7 +50,10 @@ class World:
 
     def has_focus(self) -> bool:
         """True while one of MikuPet's windows (a character or its menu) has the focus."""
-        return any(entity.character.has_focus for entity in self.entities_of("character"))
+        return any(
+            entity.character.has_focus or entity.context_menu.window is not None
+            for entity in self.entities_of("character")
+        )
 
     def entities_of(self, kind: str) -> list[Entity]:
         return [entity for entity in self.entities if entity.kind == kind]

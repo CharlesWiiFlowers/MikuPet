@@ -105,6 +105,9 @@ class Renderer:
             self.bus.emit(EVENT_ERROR, data={"error": f"Window transparency is unavailable: {e}"}, source=self)
 
     def destroy(self):
+        if self.window_shape is not None:
+            self.window_shape.destroy()
+
         try:
             self.root.destroy()
         except tk.TclError:

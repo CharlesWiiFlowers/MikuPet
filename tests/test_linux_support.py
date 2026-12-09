@@ -23,6 +23,20 @@ class PackMaskTest(unittest.TestCase):
         self.assertEqual(pack_mask([""]), b"")
 
 
+class WindowShapeDestroyTest(unittest.TestCase):
+
+    def test_destroy_frees_cached_masks(self):
+        from systems.platform.Linux.window_shape import WindowShape
+        shape = WindowShape.__new__(WindowShape)
+        shape.xlib = mock.Mock()
+        shape.masks = {"a": 11, "b": 12}
+        shape.applied = "a"
+        shape.destroy()
+        freed = [call.args[1] for call in shape.xlib.x11.XFreePixmap.call_args_list]
+        self.assertEqual(sorted(freed), [11, 12])
+        self.assertEqual(shape.masks, {})
+
+
 class FakeXlib:
     root = 1
 
