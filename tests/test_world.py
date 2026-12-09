@@ -159,6 +159,13 @@ class WorldTest(TempRootTestCase):
         self.assertEqual(self.world.entities, [])
         self.assertEqual(len(self.app_killed), 1)
 
+    def test_kill_frees_the_window_masks(self):
+        first, _ = self.load(startup_characters=2)
+        shape = mock.Mock()
+        first.render.window_shape = shape
+        first.bus.emit(EVENT_ACTION_REQUESTED_KILL)
+        shape.destroy.assert_called_once()
+
     def test_kill_all(self):
         first, _, _ = self.load(startup_characters=3)
         first.bus.emit(EVENT_ACTION_REQUESTED_KILL_ALL)

@@ -69,6 +69,13 @@ class WindowShape:
         self.xlib.x11.XFlush(self.xlib.display)
         self.applied = name
 
+    def destroy(self):
+        """Free the cached masks; they live on the shared X connection, not in the window."""
+        for pixmap in self.masks.values():
+            self.xlib.x11.XFreePixmap(self.xlib.display, pixmap)
+        self.masks.clear()
+        self.applied = None
+
     def _window(self) -> int | None:
         # Shape Tk's wrapper window (the one the window manager sees), not the inner toplevel.
         # Tk only creates the wrapper when the window is first mapped.
