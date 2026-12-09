@@ -17,6 +17,7 @@ class RandomWalk:
     DURATION = (2.0, 8.0)       # seconds the whole walk lasts
     SEGMENT = (0.5, 2.5)        # seconds before picking a new direction
     DIRECTIONS = (-1, -1, 1, 1, 0)  # left, right or a short pause
+    STANDING_FRAMES = 10        # still frames before she counts as standing (Gravity pauses 5 after a window change)
 
     def __init__(self, bus: EventBus, character: Character) -> None:
         self.bus = bus
@@ -31,6 +32,7 @@ class RandomWalk:
         self.segment_frames = 0
         self.direction = 0
         self.last_y = None
+        self.standing_frames = 0
 
         self.bus.on(ENGINE_UPDATE, self._update)
         self.bus.on(WINDOW_STATE_UPDATED, self._update_window_state)
@@ -44,6 +46,7 @@ class RandomWalk:
 
     def _update_window_state(self, event):
         self.current_window = event.data
+        self.standing_frames = 0  # she may be about to fall to the new window
 
     @property
     def speed(self) -> int:
@@ -74,8 +77,11 @@ class RandomWalk:
         return left, right
 
     def _is_standing(self) -> bool:
-        # On the ground when gravity has stopped moving her.
-        return self.last_y is not None and self.character.position["y"] == self.last_y
+        # On the ground when gravity has stopped moving her for a while.
+        return (
+            self.character.position["y"] == self.last_y
+            and self.standing_frames >= self.STANDING_FRAMES
+        )
 
     def _inside_window(self) -> bool:
         bounds = self.bounds()
@@ -104,7 +110,9 @@ class RandomWalk:
         if self.active:
             self._walk()
 
-        self.last_y = self.character.position["y"]
+        y = self.character.position["y"]
+        self.standing_frames = self.standing_frames + 1 if y == self.last_y else 0
+        self.last_y = y
 
     def _walk(self):
         # Dragging (or anything else) took over the action lock.

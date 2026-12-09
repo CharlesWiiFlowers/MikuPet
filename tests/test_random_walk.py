@@ -32,7 +32,7 @@ class RandomWalkTest(TempRootTestCase):
         self.config.load()
 
         self.bus.emit(WINDOW_STATE_UPDATED, data=WINDOW)
-        self.tick()  # She has been standing still for a frame.
+        self.tick(RandomWalk.STANDING_FRAMES + 1)  # She has been standing still for a while.
 
     def tick(self, frames=1):
         for _ in range(frames):
@@ -132,6 +132,28 @@ class RandomWalkTest(TempRootTestCase):
         self.assertIsNone(self.walk.limits())
         self.request()
         self.assertFalse(self.walk.active)
+
+    def test_waits_for_gravity_after_a_window_change(self):
+        self.bus.emit(WINDOW_STATE_UPDATED, data=dict(WINDOW, bottom=900))
+        self.tick(5)  # Gravity's pause: y hasn't changed yet
+        self.request()
+        self.assertFalse(self.walk.active)
+
+    def test_menu_or_falling_ends_the_walk_and_frees_actions(self):
+        self.request()
+        self.character.has_focus = True  # right-click menu
+        self.tick()
+        self.assertFalse(self.walk.active)
+        self.assertFalse(self.character.is_doing_an_action)
+
+        self.character.has_focus = False
+        self.tick(RandomWalk.STANDING_FRAMES + 1)
+        self.request()
+        self.character.position["y"] += 10  # falling to a lower window
+        self.tick()
+        self.assertFalse(self.walk.active)
+        self.assertFalse(self.character.is_doing_an_action)
+        self.assertEqual(self.character.animation_name, "idle")
 
     def test_drag_interrupts_the_walk(self):
         self.request()
