@@ -10,6 +10,7 @@ from core.events.event_bus import EventBus
 from core.events.event_types import (
     EVENT_ERROR,
     EVENT_CONFIG_LOADED,
+    EVENT_CONFIG_UPDATE,
     EVENT_ASSET_LOADED,
     EVENT_METADATA_ASSET_LOADED
 )
@@ -19,17 +20,27 @@ from render.sprite_sheet import SpriteSheet
 
 class AssetLoader:
 
-    def __init__(self, bus: EventBus):
+    def __init__(self, bus: EventBus, character_name: str | None = None):
 
         self.bus = bus
+
+        # None follows the "selected_character" setting; a name keeps that character.
+        self.character_name = character_name
 
         self.config = None
 
         self.sheet: dict[str, SpriteSheet] = {}
 
+        self.loaded_character = None
+
         self.bus.on(
             EVENT_CONFIG_LOADED,
             self._on_config_loaded
+        )
+
+        self.bus.on(
+            EVENT_CONFIG_UPDATE,
+            self._on_config_updated
         )
 
 
@@ -46,7 +57,7 @@ class AssetLoader:
             )
             return
 
-        selected_character = self.config.get(
+        selected_character = self.character_name or self.config.get(
             "selected_character",
             "miku"
         )
@@ -79,6 +90,8 @@ class AssetLoader:
             return
 
         self.sheet.clear()
+
+        self.loaded_character = selected_character
 
         self.bus.emit(
             EVENT_METADATA_ASSET_LOADED,
@@ -122,3 +135,11 @@ class AssetLoader:
         self.config = event.source
 
         self.load_character_assets()
+
+
+    def _on_config_updated(self, event):
+
+        self.config = event.source
+
+        if self.character_name is None and self.config.get("selected_character") != self.loaded_character:
+            self.load_character_assets()

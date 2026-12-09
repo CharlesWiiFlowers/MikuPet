@@ -20,11 +20,14 @@ class Engine:
             self._update_config
         )
 
+        self.bus.on(
+            event_name=event_types.EVENT_ACTION_REQUESTED_KILL,
+            callback=self._on_kill
+        )
+
     def start(self):
         self.running = True
 
-        self.fps = self.config["fps"]
-        
         while self.running:
             start_time = time.time()
 
@@ -46,5 +49,11 @@ class Engine:
     def _load_config(self, event):
         self.config = event.source
 
+        self.fps = self.config["fps"]
+        self.frame_time = 1.0 / self.fps
+
     def _update_config(self, event):
         self._load_config(event=event)
+
+    def _on_kill(self, event):
+        self.running = False

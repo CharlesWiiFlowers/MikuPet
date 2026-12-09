@@ -1,45 +1,33 @@
-from core.events.event_bus import EventBus
-from core.character import Character
-from core.config import Config
-from core.engine import Engine
-from render.animation import Animation
-from render.asset_loader import AssetLoader
-from render.renderer import Renderer
-from render.sprite import Sprite
-from systems.window_system import WindowSystem
-from actions.gravity import Gravity
-from actions.auto_walk import AutoWalk
-from actions.drag import DragSystem
-from actions.walk_up import WalkUp
-from utils.logger import Logger
+from utils import crash_report
+
+with crash_report.guard():
+    from core.events.event_bus import EventBus
+    from core.config import Config
+    from core.engine import Engine
+    from systems.window_system import WindowSystem
+    from utils.logger import Logger
+    from world.world import World
+
+    crash_report.install_tk_handler()
+
+import os
 
 class Main():
     def __init__(self) -> None:
 
-        # Initialize core components
+        # World-wide components: one of each, shared by every character.
         self.bus = EventBus()
-        self.character = Character(bus=self.bus)
         self.config = Config(bus=self.bus)
         self.logger = Logger(bus=self.bus)
         self.engine = Engine(bus=self.bus)
+        # Spawns the characters (each with its own systems) once the config is loaded.
+        self.world = World(bus=self.bus, logger=self.logger)
 
-        # Initialize systems
-        self.window_system = WindowSystem(bus=self.bus)
-
-        # Initialize actions
-        self.gravity = Gravity(bus=self.bus, character=self.character)
-        self.auto_walk = AutoWalk(bus=self.bus, character=self.character)
-        self.drag = DragSystem(bus=self.bus, character=self.character)
-        self.walk_up = WalkUp(bus=self.bus, character=self.character)
-
-        # Initialize Render
-        self.asset_loader = AssetLoader(bus=self.bus)
-        self.sprite = Sprite(bus=self.bus)
-        self.animation = Animation(bus=self.bus, sprite=self.sprite, character=self.character)
-        self.render = Renderer(bus=self.bus, character=self.character)
+        self.window_system = WindowSystem(bus=self.bus, pid=os.getpid(), app_has_focus=self.world.has_focus)
 
         self.config.load()
         self.engine.start()
 
 if __name__ == "__main__":
-    Main()
+    with crash_report.guard():
+        Main()
