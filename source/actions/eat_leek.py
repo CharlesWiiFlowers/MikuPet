@@ -55,6 +55,11 @@ class EatLeek:
     def _on_assets_loaded(self, event):
         self.animations = set(event.data) if isinstance(event.data, dict) else set()
 
+        # The new pack may not have the animation she is playing.
+        if self.character.animation_name in (self.SURPRISE, self.EAT) and self.character.animation_name not in self.animations:
+            self.character.is_doing_an_action = False
+            self.character.change_animation("idle")
+
     def _on_window_state(self, event):
         self.window = event.data
         self.standing_frames = 0
