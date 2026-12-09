@@ -18,6 +18,7 @@ All notable changes to this project will be documented in this file.
 - Random walks: from time to time Miku strolls along the active window, changing direction or stopping at random, and keeps a margin so she never leaves it. The interval can be changed in Settings
 - Several characters at once: right-click a character and choose **Spawn** to add another one next to it. **Kill** removes only that character, **Kill all** removes every one, and MikuPet closes when the last one is gone. Each character moves, talks and acts on its own
 - "Characters at startup" setting (1 – 10, default 1)
+- Falling leeks: from time to time a leek falls from the top of the active window (never more leeks than characters). Miku is surprised when it falls, walks to it once it lands on her ground and eats it. Default `surprise` and `eat` animations for Miku; uneaten leeks disappear after 2 minutes. "Falling leeks" and its interval can be changed in Settings
 
 ### Changed
 
