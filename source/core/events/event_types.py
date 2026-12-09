@@ -53,3 +53,6 @@ EVENT_SPEECH_REQUESTED = "speech_requested"
 
 # Random actions
 EVENT_RANDOM_WALK_REQUESTED = "random_walk_requested"
+
+# Another behavior (e.g. going for a leek) needs the character: stop interruptible actions
+EVENT_ACTION_INTERRUPT_REQUESTED = "action_interrupt_requested"

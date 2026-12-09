@@ -46,6 +46,7 @@ class Config:
         },
         "random_objects_spawn": {
             "leek": {
+                "enabled": True,
                 "min": 20,
                 "max": 200      
             }
@@ -70,6 +71,9 @@ class Config:
         {"key": "random_actions.walk.enabled", "type": "bool", "category": "Behavior", "label": "Random walks"},
         {"key": "random_actions.walk.min", "type": "int", "min": 1, "max": 3600, "category": "Behavior", "label": "Walk min. interval (s)"},
         {"key": "random_actions.walk.max", "type": "int", "min": 1, "max": 3600, "category": "Behavior", "label": "Walk max. interval (s)"},
+        {"key": "random_objects_spawn.leek.enabled", "type": "bool", "category": "Behavior", "label": "Falling leeks"},
+        {"key": "random_objects_spawn.leek.min", "type": "int", "min": 5, "max": 3600, "category": "Behavior", "label": "Leek min. interval (s)"},
+        {"key": "random_objects_spawn.leek.max", "type": "int", "min": 5, "max": 3600, "category": "Behavior", "label": "Leek max. interval (s)"},
         {"key": "speech_bubbles.enabled", "type": "bool", "category": "Behavior", "label": "Random phrases"},
         {"key": "speech_bubbles.min", "type": "int", "min": 5, "max": 3600, "category": "Behavior", "label": "Phrase min. interval (s)"},
         {"key": "speech_bubbles.max", "type": "int", "min": 5, "max": 3600, "category": "Behavior", "label": "Phrase max. interval (s)"},
@@ -80,6 +84,7 @@ class Config:
         ("random_actions.sneeze.min", "random_actions.sneeze.max"),
         ("random_actions.walk.min", "random_actions.walk.max"),
         ("speech_bubbles.min", "speech_bubbles.max"),
+        ("random_objects_spawn.leek.min", "random_objects_spawn.leek.max"),
     )
 
     def __init__(self, bus: EventBus) -> None:

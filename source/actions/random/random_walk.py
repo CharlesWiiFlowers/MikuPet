@@ -2,7 +2,7 @@ import math
 import random
 
 from core.events.event_bus import EventBus
-from core.events.event_types import ENGINE_UPDATE, WINDOW_STATE_UPDATED, EVENT_CONFIG_LOADED, EVENT_CONFIG_UPDATE, EVENT_RANDOM_WALK_REQUESTED
+from core.events.event_types import ENGINE_UPDATE, WINDOW_STATE_UPDATED, EVENT_CONFIG_LOADED, EVENT_CONFIG_UPDATE, EVENT_RANDOM_WALK_REQUESTED, EVENT_ACTION_INTERRUPT_REQUESTED
 from core.character import Character
 
 
@@ -37,6 +37,7 @@ class RandomWalk:
         self.bus.on(ENGINE_UPDATE, self._update)
         self.bus.on(WINDOW_STATE_UPDATED, self._update_window_state)
         self.bus.on(EVENT_RANDOM_WALK_REQUESTED, self._on_requested)
+        self.bus.on(EVENT_ACTION_INTERRUPT_REQUESTED, self._on_interrupt)
         self.bus.on(EVENT_CONFIG_LOADED, self._load_config)
         self.bus.on(EVENT_CONFIG_UPDATE, self._load_config)
 
@@ -161,6 +162,10 @@ class RandomWalk:
             self.character.change_animation("walk_left")
         else:
             self.character.change_animation("idle")
+
+    def _on_interrupt(self, event):
+        if self.active:
+            self._stop()
 
     def _stop(self):
         self.active = False

@@ -18,6 +18,7 @@ from core.events.event_types import (
     EVENT_ERROR
 )
 from world.entity import Entity
+from world.object_spawner import ObjectSpawner
 
 
 class World:
@@ -45,12 +46,22 @@ class World:
         self.bus.on(EVENT_SPAWN_REQUESTED, self._on_spawn_requested)
         self.bus.on(EVENT_ACTION_REQUESTED_KILL_ALL, lambda event: self.despawn_all())
 
+        self.object_spawner = ObjectSpawner(bus=self.bus, world=self)
+
     def has_focus(self) -> bool:
         """True while one of MikuPet's windows (a character or its menu) has the focus."""
         return any(entity.character.has_focus for entity in self.entities_of("character"))
 
     def entities_of(self, kind: str) -> list[Entity]:
         return [entity for entity in self.entities if entity.kind == kind]
+
+    def entities_of_name(self, name: str) -> list[Entity]:
+        return [entity for entity in self.entities if getattr(entity, "name", None) == name]
+
+    def spawn_leek(self, position: dict):
+        from world.object_entity import LeekEntity
+
+        return self._add(LeekEntity(world=self, position=position))
 
     def spawn_character(self, character_name: str | None = None, position: dict | None = None):
         from world.character_entity import CharacterEntity
@@ -93,7 +104,7 @@ class World:
         self.bus.emit(EVENT_ENTITY_DESPAWNED, source=self, data=entity)
 
         # The last character is gone: close MikuPet.
-        if not self.entities_of("character"):
+        if entity.kind == "character" and not self.entities_of("character"):
             self.bus.emit(EVENT_ACTION_REQUESTED_KILL, source=self)
 
     def despawn_all(self):

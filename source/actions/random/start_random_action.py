@@ -42,16 +42,11 @@ class RandomActions:
 
         # Keep running countdowns when settings change, so an update doesn't trigger an action instantly.
         previous_actions = getattr(self, "actions", {})
-        previous_objects = getattr(self, "objects", {})
 
         self.actions = {
             # [{min time, max time}, seconds to next action]
             "sneeze": self._timer(self.config["random_actions"]["sneeze"], previous_actions.get("sneeze")),
             "walk": self._timer(self.config["random_actions"]["walk"], previous_actions.get("walk"))
-        }
-
-        self.objects = {
-            "leek": self._timer(self.config["random_objects_spawn"]["leek"], previous_objects.get("leek")) # [{min time, max time}, seconds to next spawn]
         }
 
     @staticmethod
@@ -77,12 +72,6 @@ class RandomActions:
             self.next_action = random.choice(ready)
             action = self.actions[self.next_action]
             action[1] = random.randint(action[0]["min"], action[0]["max"])
-
-        for x, _ in self.objects.items():
-             spawn = self.objects[x]
-             if spawn[1] <= 0:
-                 # TODO: Spawn Object
-                 spawn[1] = random.randint(spawn[0]["min"], spawn[0]["max"])
 
 
         # A second has passed

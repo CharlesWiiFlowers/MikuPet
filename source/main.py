@@ -7,7 +7,6 @@ with crash_report.guard():
     from systems.window_system import WindowSystem
     from utils.logger import Logger
     from world.world import World
-    from objects.loaders.leek_loader import LeekLoader
 
     crash_report.install_tk_handler()
 
@@ -26,10 +25,6 @@ class Main():
 
         self.window_system = WindowSystem(bus=self.bus, pid=os.getpid(), app_has_focus=self.world.has_focus)
 
-        # Objects
-        #self.leek_loader = LeekLoader()
-
-        #self.leek_loader.load()
         self.config.load()
         self.engine.start()
 

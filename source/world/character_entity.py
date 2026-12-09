@@ -11,6 +11,7 @@ from actions.auto_walk import AutoWalk
 from actions.drag import DragSystem
 from actions.walk_up import WalkUp
 from actions.click_reaction import ClickReaction
+from actions.eat_leek import EatLeek
 from actions.random.start_random_action import RandomActions
 from actions.random.random_walk import RandomWalk
 from UI.context_menu import ContextMenu
@@ -40,6 +41,7 @@ class CharacterEntity(Entity):
         self.click_reaction = ClickReaction(bus=bus, character=self.character)
         self.random = RandomActions(bus=bus, character=self.character)
         self.random_walk = RandomWalk(bus=bus, character=self.character)
+        self.eat_leek = EatLeek(bus=bus, character=self.character, objects=lambda: self.world.entities_of("object"))
 
         # Render
         self.asset_loader = AssetLoader(bus=bus, character_name=character_name)
@@ -57,6 +59,8 @@ class CharacterEntity(Entity):
 
     def destroy(self):
         super().destroy()
+
+        self.eat_leek._give_up(stop=False)
 
         self.speech_bubble.hide()
         self.context_menu._close()

@@ -48,6 +48,22 @@
             "padding": [8,5]
         },
 
+        "surprise": {
+            "file": "sprites/surprise.png",
+            "metadata": "metadata/surprise.json",
+            "fps": 8,
+            "loop": 2,
+            "padding": [8,5]
+        },
+
+        "eat": {
+            "file": "sprites/eat.png",
+            "metadata": "metadata/eat.json",
+            "fps": 5,
+            "loop": 2,
+            "padding": [8,5]
+        },
+
         "sneeze": {
             "file": "sprites/sneeze.png",
             "metadata": "metadata/sneeze.json",
