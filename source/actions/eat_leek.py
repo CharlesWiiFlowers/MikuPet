@@ -122,6 +122,12 @@ class EatLeek:
         self.target.leek.claimed_by = self.character
         self.character.is_doing_an_action = True
 
+    def _destination(self) -> float:
+        """Where she stands to eat: centered on the leek, but never past AutoWalk's window limits."""
+        x = self.target.leek.center_x - self.character.width / 2
+        right_limit = self.window["right"] - (self.character.width + 8)
+        return max(self.window["left"], min(x, right_limit))
+
     def _center(self) -> float:
         return self.character.position["x"] + self.character.width / 2
 
@@ -135,7 +141,7 @@ class EatLeek:
             self._give_up()
             return
 
-        distance = self.target.leek.center_x - self._center()
+        distance = self._destination() - self.character.position["x"]
 
         if abs(distance) <= self.walk_speed:
             self.character.position["x"] += distance

@@ -214,6 +214,43 @@ class LeekWorldTest(TempRootTestCase):
         self.assertFalse(miku.character.is_doing_an_action)
         self.assertEqual(miku.character.animation_name, "idle")
 
+    def test_pack_switch_during_surprise(self):
+        (miku,) = self.load()
+        self.land([miku])
+        self.drop(500)
+        self.assertEqual(miku.character.animation_name, "surprise")
+
+        animations = {name: value for name, value in miku.animation.animations.items() if name not in ("surprise", "eat")}
+        miku.bus.emit("asset_loaded", data=animations)
+        self.assertEqual(miku.character.animation_name, "idle")
+        self.assertFalse(miku.character.is_doing_an_action)
+
+    def test_leek_at_the_window_edge_is_reached(self):
+        (miku,) = self.load()
+        self.land([miku])
+        # Flush with the edge: her center can't reach the leek's without crossing AutoWalk's limit.
+        leek = self.drop(WINDOW["right"] - 50)
+        for _ in range(600):
+            self.tick()
+            if not leek.alive:
+                break
+        self.assertFalse(leek.alive)
+        self.assertLessEqual(miku.character.position["x"], WINDOW["right"] - (miku.character.width + 8))
+
+    def test_no_leek_while_talking(self):
+        (miku,) = self.load()
+        self.land([miku])
+        miku.character.is_talking = True
+        leek = self.drop(500)
+        self.assertNotEqual(miku.character.animation_name, "surprise")
+        self.tick(200)
+        self.assertIsNone(miku.eat_leek.target)
+        self.assertTrue(leek.alive)
+
+        miku.character.is_talking = False
+        self.tick(20)
+        self.assertIs(miku.eat_leek.target, leek)
+
     def test_character_without_leek_animations(self):
         (miku,) = self.load()
         self.land([miku])
