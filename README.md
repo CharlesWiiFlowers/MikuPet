@@ -32,6 +32,10 @@ MikuPet in action:
 * Follows the active window around your desktop.
 * Walks automatically across window boundaries.
 * Drag Miku around with your mouse.
+* Says random phrases in speech bubbles; each character has its own phrases.
+* Reacts when you click her.
+* Settings panel in the right-click menu.
+* Runs on Windows and Linux (X11 / XWayland).
 * Animated sprite system with customizable characters.
 * Lightweight desktop companion built with Python.
 * Modular architecture designed for future extensions.
@@ -106,9 +110,10 @@ After launching MikuPet, she will appear on your desktop and start her little de
 
 * Miku will follow the active window.
 * You can drag her around with your mouse.
+* Click her and she reacts.
+* Every now and then she says something in a speech bubble. Click the bubble to close it.
+* Right-click her to open the menu: **Settings** and **Kill**.
 * Her animations and behaviors are managed automatically.
-
-More interaction features may be added in future versions.
 
 ### ⚙️ Settings
 
@@ -125,9 +130,38 @@ Right-click Miku and choose **Settings** to configure her. Changes apply immedia
 | Behavior  | Random sneezes           | On      | On / Off                           |
 | Behavior  | Sneeze min. interval (s) | `10`    | 1 – 3600                           |
 | Behavior  | Sneeze max. interval (s) | `90`    | 1 – 3600                           |
+| Behavior  | Random phrases           | On      | On / Off                           |
+| Behavior  | Phrase min. interval (s) | `30`    | 5 – 3600                           |
+| Behavior  | Phrase max. interval (s) | `120`   | 5 – 3600                           |
 
 Settings are stored in `data/config.json` (next to `MikuPet.exe`, or in the project root when running from source).
 Missing values are filled with defaults, out-of-range numbers are clamped, and invalid values are replaced with their defaults.
+
+### 🎭 Character phrases and reactions
+
+Phrases and the click reaction belong to each character, so they live in its `assets/characters/<name>/character.json`:
+
+```json
+{
+    "name": "Hatsune Miku",
+    "phrases": [
+        "Miku Miku ni shite ageru! ♪",
+        "Don't forget to take a break!"
+    ],
+    "animations": {
+        "reaction": {
+            "file": "sprites/reaction.png",
+            "metadata": "metadata/reaction.json",
+            "fps": 9,
+            "loop": 1,
+            "padding": [8, 5]
+        }
+    }
+}
+```
+
+* `phrases` is optional. A character without it doesn't talk.
+* `reaction` is an optional animation played when the character is clicked. Use `"loop": 1` so it goes back to idle when it ends. Without it, the character does a little hop.
 
 ---
 
