@@ -9,6 +9,7 @@ from core.events.event_types import (
     ENGINE_RENDER,
     EVENT_DRAG,
     EVENT_DRAG_END,
+    EVENT_CHARACTER_CLICKED,
     EVENT_CONTEXT_MENU_REQUESTED,
     EVENT_CONFIG_LOADED,
     EVENT_CONFIG_UPDATE,
@@ -16,6 +17,9 @@ from core.events.event_types import (
 )
 
 TRANSPARENT_COLOR = "#96C8FA"
+
+# A press and release closer than this (in px) is a click, not a drag.
+CLICK_TOLERANCE = 4
 
 class Renderer:
 
@@ -29,6 +33,7 @@ class Renderer:
         self.frame_padding = [10, 10]
         self.drag_offset_x = 0
         self.drag_offset_y = 0
+        self.press_position = None
 
         self.root.overrideredirect(True)
         self.root.attributes("-topmost", True)
@@ -123,14 +128,28 @@ class Renderer:
 
         self.drag_offset_x = event.x
         self.drag_offset_y = event.y
+        self.press_position = (event.x_root, event.y_root)
 
         self.character.is_dragging = True
 
     def _on_mouse_release(self, event):
         self.bus.emit(EVENT_DRAG_END, source=self)
+
+        if self.press_position is not None:
+            press_x, press_y = self.press_position
+            self.press_position = None
+
+            if abs(event.x_root - press_x) <= CLICK_TOLERANCE and abs(event.y_root - press_y) <= CLICK_TOLERANCE:
+                self.bus.emit(EVENT_CHARACTER_CLICKED, source=self)
         #self.character.has_focus = False
 
     def _on_drag(self, event):
+
+        # Once the pointer leaves the click tolerance, this press is a drag, even if it comes back.
+        if self.press_position is not None:
+            press_x, press_y = self.press_position
+            if abs(event.x_root - press_x) > CLICK_TOLERANCE or abs(event.y_root - press_y) > CLICK_TOLERANCE:
+                self.press_position = None
 
         if self.character.has_focus == False: return
 

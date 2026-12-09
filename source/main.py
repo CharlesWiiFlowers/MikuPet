@@ -14,6 +14,7 @@ with crash_report.guard():
     from actions.auto_walk import AutoWalk
     from actions.drag import DragSystem
     from actions.walk_up import WalkUp
+    from actions.click_reaction import ClickReaction
     from actions.random.start_random_action import RandomActions
     from utils.logger import Logger
     from UI.context_menu import ContextMenu
@@ -42,6 +43,7 @@ class Main():
         self.auto_walk = AutoWalk(bus=self.bus, character=self.character)
         self.drag = DragSystem(bus=self.bus, character=self.character)
         self.walk_up = WalkUp(bus=self.bus, character=self.character)
+        self.click_reaction = ClickReaction(bus=self.bus, character=self.character)
         self.random = RandomActions(bus=self.bus, character=self.character)
 
         # Initialize Render
