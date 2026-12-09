@@ -69,7 +69,12 @@ class EatLeek:
         return getattr(entity, "name", None) == "leek"
 
     def _is_free(self) -> bool:
-        return not (self.character.is_doing_an_action or self.character.is_dragging or self.character.has_focus)
+        return not (
+            self.character.is_doing_an_action
+            or self.character.is_dragging
+            or self.character.has_focus
+            or self.character.is_talking
+        )
 
     def _on_spawned(self, event):
         if not self._is_leek(event.data) or self.target is not None:
