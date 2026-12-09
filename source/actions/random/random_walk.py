@@ -108,8 +108,13 @@ class RandomWalk:
 
     def _walk(self):
         # Dragging (or anything else) took over the action lock.
-        if not self.character.is_doing_an_action or self.character.is_dragging or self.character.has_focus:
+        if not self.character.is_doing_an_action or self.character.is_dragging:
             self.active = False
+            return
+
+        # Right-click menu opened, or she started falling / climbing.
+        if self.character.has_focus or self.character.position["y"] != self.last_y:
+            self._stop()
             return
 
         limits = self.limits()
