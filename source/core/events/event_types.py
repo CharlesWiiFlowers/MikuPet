@@ -44,3 +44,6 @@ EVENT_ACTION_REQUESTED_KILL = "action_requested_kill"
 
 # Speech bubbles
 EVENT_SPEECH_REQUESTED = "speech_requested"
+
+# Random actions
+EVENT_RANDOM_WALK_REQUESTED = "random_walk_requested"

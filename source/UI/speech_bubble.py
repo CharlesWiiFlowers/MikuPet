@@ -125,6 +125,11 @@ class SpeechBubble:
 
         # Less than half a frame left (avoids float rounding leaving a tiny remainder).
         if self.countdown < 0.5 / self.fps:
+            # Wait for the current action (sneeze, walk...) to finish.
+            if not self.character.can_start_action():
+                self.countdown = 0
+                return
+
             self._schedule()
             self.say(random.choice(self.phrases))
 
@@ -157,12 +162,15 @@ class SpeechBubble:
 
         # Long phrases stay a bit longer: 2 s + 60 ms per character, up to 8 s.
         self.hide_in = int(min(8.0, 2.0 + 0.06 * len(text)) * self.fps)
+        self.character.is_talking = True
 
         self._render(None)
 
     def hide(self):
         if self.window is None:
             return
+
+        self.character.is_talking = False
 
         try:
             self.window.destroy()

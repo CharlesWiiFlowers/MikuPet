@@ -104,6 +104,7 @@ class SettingsConsumersTest(TempRootTestCase):
         random_actions = RandomActions(bus=self.bus, character=self.character)
         self.config.load()
 
+        self.config.set_value("random_actions.walk.enabled", False)
         self.config.set_value("random_actions.sneeze.enabled", False)
         for _ in range(200):
             self.bus.emit(ENGINE_PRE_UPDATE)

@@ -1,7 +1,7 @@
 import random
 
 from core.events.event_bus import EventBus
-from core.events.event_types import ENGINE_PRE_UPDATE, ENGINE_UPDATE, EVENT_CONFIG_LOADED, EVENT_CONFIG_UPDATE
+from core.events.event_types import ENGINE_PRE_UPDATE, ENGINE_UPDATE, EVENT_CONFIG_LOADED, EVENT_CONFIG_UPDATE, EVENT_RANDOM_WALK_REQUESTED
 from core.character import Character
 
 
@@ -45,7 +45,9 @@ class RandomActions:
         previous_objects = getattr(self, "objects", {})
 
         self.actions = {
-            "sneeze": self._timer(self.config["random_actions"]["sneeze"], previous_actions.get("sneeze")) # [{min time, max time}, seconds to next action]
+            # [{min time, max time}, seconds to next action]
+            "sneeze": self._timer(self.config["random_actions"]["sneeze"], previous_actions.get("sneeze")),
+            "walk": self._timer(self.config["random_actions"]["walk"], previous_actions.get("walk"))
         }
 
         self.objects = {
@@ -65,13 +67,16 @@ class RandomActions:
 
         self.next_action = None
 
-        for x, _ in self.actions.items():
-             action = self.actions[x]
-             if not action[0].get("enabled", True):
-                 continue
-             if action[1] <= 0:
-                 self.next_action = x
-                 action[1] = random.randint(action[0]["min"], action[0]["max"])
+        ready = [
+            name for name, action in self.actions.items()
+            if action[0].get("enabled", True) and action[1] <= 0
+        ]
+
+        # Only one action at a time; the others wait until Miku is free again.
+        if ready and self.character.can_start_action():
+            self.next_action = random.choice(ready)
+            action = self.actions[self.next_action]
+            action[1] = random.randint(action[0]["min"], action[0]["max"])
 
         for x, _ in self.objects.items():
              spawn = self.objects[x]
@@ -94,7 +99,11 @@ class RandomActions:
              self._start_random_action(action=self.next_action)
 
     def _start_random_action(self, action: str):
-        if self.character.is_doing_an_action: return
+        if self.character.is_busy(): return
+
+        if action == "walk":
+            self.bus.emit(EVENT_RANDOM_WALK_REQUESTED, source=self.character)
+            return
 
         self.character.is_doing_an_action = True
         self.character.change_animation(action)

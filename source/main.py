@@ -16,6 +16,7 @@ with crash_report.guard():
     from actions.walk_up import WalkUp
     from actions.click_reaction import ClickReaction
     from actions.random.start_random_action import RandomActions
+    from actions.random.random_walk import RandomWalk
     from utils.logger import Logger
     from UI.context_menu import ContextMenu
     from UI.speech_bubble import SpeechBubble
@@ -45,6 +46,7 @@ class Main():
         self.walk_up = WalkUp(bus=self.bus, character=self.character)
         self.click_reaction = ClickReaction(bus=self.bus, character=self.character)
         self.random = RandomActions(bus=self.bus, character=self.character)
+        self.random_walk = RandomWalk(bus=self.bus, character=self.character)
 
         # Initialize Render
         self.asset_loader = AssetLoader(bus=self.bus)

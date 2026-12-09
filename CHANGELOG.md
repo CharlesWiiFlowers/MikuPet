@@ -15,11 +15,13 @@ All notable changes to this project will be documented in this file.
 - `scripts/build.sh` to build on Linux
 - Speech bubbles with random phrases (white bubble, cyan border). Phrases are defined per character in `character.json` (`"phrases"`), and the interval can be changed in Settings
 - Miku reacts when clicked: she plays the character's `reaction` animation if `character.json` defines one (with `"loop": 1`), otherwise she does a little hop
+- Random walks: from time to time Miku strolls along the active window, changing direction or stopping at random, and keeps a margin so she never leaves it. The interval can be changed in Settings
 
 ### Changed
 
 - Settings are validated and saved to `data/config.json`; changes apply immediately
 - Walk, climb and fall speeds are now read from the configuration instead of being hardcoded
+- Random actions (sneezing, talking, walking) never overlap, and Miku rests for 2 s between them
 - The detailed event log now follows the `debug` setting
 
 ### Fixed

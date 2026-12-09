@@ -125,6 +125,9 @@ Right-click Miku and choose **Settings** to configure her. Changes apply immedia
 | Behavior  | Random sneezes           | On      | On / Off                           |
 | Behavior  | Sneeze min. interval (s) | `10`    | 1 – 3600                           |
 | Behavior  | Sneeze max. interval (s) | `90`    | 1 – 3600                           |
+| Behavior  | Random walks             | On      | On / Off                           |
+| Behavior  | Walk min. interval (s)   | `15`    | 1 – 3600                           |
+| Behavior  | Walk max. interval (s)   | `60`    | 1 – 3600                           |
 
 Settings are stored in `data/config.json` (next to `MikuPet.exe`, or in the project root when running from source).
 Missing values are filled with defaults, out-of-range numbers are clamped, and invalid values are replaced with their defaults.
