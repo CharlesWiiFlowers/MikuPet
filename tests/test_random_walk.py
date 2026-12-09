@@ -219,10 +219,19 @@ class RandomActionSchedulingTest(TempRootTestCase):
             self.assertEqual(self.actions.next_action, second)
 
     def test_walk_action_is_requested_not_animated(self):
+        self.actions.actions["walk"][1] = 30
         self.actions._start_random_action("walk")
         self.assertEqual(len(self.walk_requests), 1)
         self.assertFalse(self.character.is_doing_an_action)
         self.assertEqual(self.character.animation_name, "idle")
+        # Nobody could walk: the walk stays pending instead of waiting a whole interval.
+        self.assertEqual(self.actions.actions["walk"][1], 0)
+
+    def test_started_walk_keeps_its_new_interval(self):
+        self.bus.on(EVENT_RANDOM_WALK_REQUESTED, lambda event: setattr(self.character, "is_doing_an_action", True))
+        self.actions.actions["walk"][1] = 30
+        self.actions._start_random_action("walk")
+        self.assertEqual(self.actions.actions["walk"][1], 30)
 
     def test_no_action_starts_while_talking(self):
         self.actions.actions["walk"][1] = 0

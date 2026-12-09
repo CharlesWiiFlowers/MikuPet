@@ -103,6 +103,10 @@ class RandomActions:
 
         if action == "walk":
             self.bus.emit(EVENT_RANDOM_WALK_REQUESTED, source=self.character)
+
+            # She couldn't walk here (falling, narrow window...): keep the walk pending.
+            if not self.character.is_doing_an_action:
+                self.actions["walk"][1] = 0
             return
 
         self.character.is_doing_an_action = True
