@@ -248,7 +248,7 @@ Contributions are welcome!
 
 If you want to improve MikuPet, feel free to open an issue or submit a pull request.
 
-The codebase documentation is still being improved. I hope to document the project in the future so contributing becomes easier for everyone.
+[AGENTS.md](AGENTS.md) summarizes how to run and test MikuPet and how the code is organized (the event bus, the world and its entities, configuration, character packs and the platform layer). It is written for AI coding agents, but it's a quick tour for anyone.
 
 All contributions will be reviewed before merging.
 
