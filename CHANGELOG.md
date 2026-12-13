@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### Added
+
+- `AGENTS.md`: project overview for AI coding agents (how to run, test and build; architecture; conventions; known issues)
+
 ## [v1.3.0 World Update] - 2026-12-09
 
 ### Added
